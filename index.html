@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bouwplaats Martinitorenstraat 2–18 Tilburg – 3D-opdracht</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231d1f22%22/%3E%3Cpath d=%22M0 24 24 0h8L0 32zM8 32 32 8v8L16 32z%22 fill=%22%23f2b705%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1f22;--ink2:#2b2e33;--muted:#7b8088;--line:#e3e1dc;--paper:#fbfaf7;--yellow:#f2b705;--ok:#2f8f5b;--bad:#c4462f;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Barlow,system-ui,sans-serif;color:var(--ink);background:#dfe6ea}
+#c{position:fixed;inset:0;display:block;outline:none}
+button{font:inherit;cursor:pointer}
+.top{position:fixed;left:0;right:0;top:0;height:54px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:5}
+.top .brand{display:flex;align-items:center;gap:10px;margin-right:6px;white-space:nowrap}
+.stripe{width:30px;height:30px;border-radius:6px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 6px,#1d1f22 6px 12px);border:2px solid var(--yellow)}
+.brand b{font-family:'Barlow Condensed';font-size:20px;letter-spacing:.02em}
+.brand small{display:block;font-size:11.5px;color:#a9aeb5;font-weight:500;margin-top:-2px}
+.tb{display:flex;gap:4px;align-items:center}
+.tb button,.tb select{background:var(--ink2);color:#fff;border:1px solid #3a3e44;border-radius:8px;padding:7px 10px;font-size:13.5px;font-weight:500}
+.tb button:hover{border-color:#5a5f66}
+.tb button.on{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.tb button:disabled{opacity:.4;cursor:default}
+.tb button.vrb{background:var(--yellow);color:var(--ink);border-color:var(--yellow);font-weight:700}
+.sep{width:1px;height:26px;background:#3a3e44;margin:0 4px}
+.top input{background:var(--ink2);border:1px solid #3a3e44;color:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px;width:170px}
+.grow{flex:1}
+.side{position:fixed;top:54px;bottom:0;background:var(--paper);z-index:4;display:flex;flex-direction:column;border-color:var(--line)}
+#pal{left:0;width:272px;border-right:1px solid var(--line)}
+#right{right:0;width:300px;border-left:1px solid var(--line);overflow:auto}
+.ph{padding:12px 12px 8px}
+.ph input{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font:inherit;font-size:14px;background:#fff}
+.plist{overflow:auto;flex:1;padding:0 12px 16px}
+.cat{font-family:'Barlow Condensed';font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px;display:flex;justify-content:space-between}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 4px 6px;cursor:grab;user-select:none;transition:border-color .12s,transform .12s;text-align:center}
+.card:hover{border-color:var(--yellow);transform:translateY(-1px)}
+.card.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--yellow)}
+.card img{width:100%;aspect-ratio:4/3;display:block;border-radius:7px;background:#eef1f3}
+.card span{display:block;font-size:12.5px;font-weight:600;line-height:1.15;margin-top:4px;padding:0 2px}
+.box{padding:14px 16px;border-bottom:1px solid var(--line)}
+.box h3{font-family:'Barlow Condensed';font-size:17px;letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+.box p{font-size:13.5px;line-height:1.45;margin:0 0 8px;color:#3d4147}
+.score{font-family:'Barlow Condensed';font-size:15px;background:var(--ink);color:var(--yellow);border-radius:20px;padding:2px 10px}
+.rule{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.35;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rule:last-child{border:none}
+.rule i{flex:none;width:19px;height:19px;border-radius:50%;border:2px solid #c9cdd2;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;margin-top:1px}
+.rule.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+.rule small{display:block;color:var(--muted);font-size:12px}
+.done{background:#e8f5ec;border:1px solid #bfe3cb;color:#1f6a40;border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:600;margin-top:8px;display:none}
+.prop .name{font-weight:700;font-size:15px;margin-bottom:8px}
+.prop .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.prop label{font-size:11.5px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.prop input{width:100%;border:1px solid var(--line);border-radius:7px;padding:6px 7px;font:inherit;font-size:14px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.btns button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px;font-size:13.5px;font-weight:600}
+.btns button:hover{border-color:#c8c3b8}
+.btns button.del{color:var(--bad)}
+.empty{font-size:13.5px;color:var(--muted)}
+.keys{font-size:12.5px;line-height:1.7;color:#4b5057}
+kbd{font-family:inherit;font-size:11.5px;font-weight:600;background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+.toast{position:fixed;left:50%;top:68px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 14px;border-radius:10px;font-size:13.5px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.loading{position:fixed;inset:0;background:var(--ink);color:#fff;z-index:20;display:grid;place-items:center;text-align:center}
+.loading .bar{width:280px;height:8px;background:#33373d;border-radius:5px;overflow:hidden;margin:14px auto 8px}
+.loading .bar div{height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--yellow) 0 8px,#d9a300 8px 16px)}
+.loading b{font-family:'Barlow Condensed';font-size:26px}
+.modal{position:fixed;inset:0;background:rgba(20,22,25,.55);z-index:15;display:none;place-items:center}
+.modal.show{display:grid}
+.modal .in{background:var(--paper);border-radius:14px;padding:18px;width:min(560px,92vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 8px;font-family:'Barlow Condensed';font-size:21px}
+.modal p{margin:0 0 10px;font-size:14px;color:#3d4147}
+.modal textarea{width:100%;height:200px;border:1px solid var(--line);border-radius:9px;padding:9px;font:12px ui-monospace,Menlo,monospace}
+.modal .mb{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+.modal .mb button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 14px;font-weight:600}
+.modal .mb button.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.review{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:6;background:#c4462f;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:600;display:none;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.review button{margin-left:10px;border:0;border-radius:7px;padding:4px 10px;font-weight:600;background:#fff;color:#c4462f}
+.opdc{display:grid;gap:8px;margin:10px 0}.opdc button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font-size:14px}.opdc button:hover{border-color:var(--yellow)}.opdc b{display:block;font-size:15px}.opdc small{color:var(--muted)}
+.modal label{display:block;font-size:12.5px;font-weight:600;color:#3d4147;margin:8px 0 3px}.modal input{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px}.modal textarea.q{height:62px;font:13.5px Barlow,sans-serif}.modal .in{max-height:90vh;overflow:auto}
+#opd{max-width:240px}
+.top{gap:8px}
+@media (max-width:1650px){.brand small{display:none}.top input{width:130px}.brand b{font-size:18px}}
+@media (max-width:1400px){.tb button,.tb select{padding:6px 7px;font-size:13px}#opd{max-width:190px}.top input{width:110px}.brand b{display:none}}
+.status{position:fixed;left:286px;bottom:12px;font-size:12.5px;background:rgba(251,250,247,.92);border:1px solid var(--line);border-radius:9px;padding:6px 10px;z-index:3;color:#3d4147}
+body.hideui .side,body.hideui .status{display:none}
+body.hideui .top{opacity:.15}
+body.hideui .top:hover{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+
+<div class="loading" id="loading"><div><b>Bouwplaats laden…</b><div class="bar"><div id="lbar"></div></div><div id="ltxt" style="font-size:13px;color:#a9aeb5">3D-modellen ophalen</div></div></div>
+
+<div class="top">
+  <div class="brand"><div class="stripe"></div><div><b id="title">Bouwplaatsinrichting</b><small>Martinitorenstraat 2–18 · Tilburg</small></div></div>
+  <div class="tb"><select id="opd" title="Kies de opdracht"></select></div>
+  <div class="tb">
+    <button id="bUndo" title="Ongedaan maken (Ctrl+Z)">↶</button>
+    <button id="bRedo" title="Opnieuw (Ctrl+Y)">↷</button>
+    <div class="sep"></div>
+    <select id="snap" title="Raster">
+      <option value="0">Raster uit</option><option value="0.5">Raster 0,5 m</option><option value="1" selected>Raster 1 m</option><option value="2">Raster 2 m</option><option value="4">Raster 4 m</option>
+    </select>
+    <button id="bFence" title="Hekwerk trekken (F)">🚧 Hek trekken</button>
+    <button id="bMeasure" title="Meten (M)">📏 Meten</button>
+    <button id="bTop" title="Bovenaanzicht (T)">Boven</button>
+  </div>
+  <div class="grow"></div>
+  <input id="student" placeholder="Naam student">
+  <div class="tb">
+    <button id="bEmpty" title="Lege bouwplaats voor deze opdracht">Opnieuw</button>
+    <div class="sep"></div>
+    <button id="bExport" class="vrb" title="Inleveren bij de docent">📤 Inleveren</button>
+    <button id="bImport" title="Een ingeleverd bestand openen">Openen</button>
+    <button id="bHide" title="Interface verbergen (H)">⤢</button>
+    <button id="bHelp" title="Opdracht kiezen / uitleg">?</button>
+    <button id="bVR" class="vrb" title="Open in VR-bril">🥽 VR</button>
+  </div>
+</div>
+
+<aside class="side" id="pal">
+  <div class="ph"><input id="search" placeholder="Zoek object… (bijv. kraan, hek)"></div>
+  <div class="plist" id="plist"></div>
+</aside>
+
+<aside class="side" id="right">
+  <div class="box">
+    <h3><span id="opdTitle">Opdracht</span> <span class="score" id="score">0/0</span></h3>
+    <p id="assign"></p>
+    <div id="rules"></div>
+    <div class="done" id="done">✓ Alle eisen gehaald. Controleer nog of looproutes en draaicirkel van de kraan logisch zijn.</div>
+  </div>
+  <div class="box prop" id="prop"><h3>Geselecteerd</h3><div class="empty">Klik op een object in de bouwplaats om het te selecteren.</div></div>
+  <div class="box">
+    <h3>Bediening</h3>
+    <div class="keys">
+      Klik een object in het palet en klik op het terrein om te plaatsen (<kbd>Shift</kbd> = meerdere).<br>
+      Sleep een object om het te verplaatsen.<br>
+      <kbd>R</kbd> draai 90° · <kbd>Q</kbd>/<kbd>E</kbd> draai 15° · scroll tijdens slepen = draaien<br>
+      <kbd>D</kbd> dupliceren · <kbd>Del</kbd> verwijderen · pijltjes = schuiven<br>
+      <kbd>F</kbd> hekwerk trekken: klik begin- en eindpunt, het hek loopt door tot <kbd>Esc</kbd> (<kbd>Shift</kbd>+klik = schutting)<br>
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> ongedaan · <kbd>M</kbd> meten · <kbd>T</kbd> bovenaanzicht · <kbd>Esc</kbd> stoppen<br>
+      Camera: linkermuis draaien · rechtermuis schuiven · scroll zoomen
+    </div>
+  </div>
+  <div class="box">
+    <h3>VR-bril</h3>
+    <div class="keys">
+      Open deze pagina in de browser van de bril en kies <b>🥽 VR</b>.<br>
+      <b>Rechts</b> · <kbd>trigger</kbd> pakken &amp; verplaatsen / plaatsen · <kbd>grip</kbd> vasthouden = dupliceren en meeslepen · stick ←→ tijdens vasthouden = draaien 15° · <kbd>A</kbd> draai 90° · <kbd>B</kbd> verwijderen<br>
+      <b>Links</b> · menu met objecten aan je hand (aanwijzen met rechts) · <kbd>X</kbd> maquette ↔ ware grootte · <kbd>Y</kbd> menu aan/uit · <kbd>trigger</kbd> op de grond = teleporteren (ware grootte) · stick ↑↓ maquette groter/kleiner<br>
+      Stick ←→ (zonder iets vast) = draaien in stapjes van 30°
+    </div>
+  </div>
+</aside>
+
+<div class="status" id="status">0 objecten</div>
+<div class="review" id="review"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="in" id="modalIn"></div></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/GLTFLoader.js"></script>
+<script src="lib/SkeletonUtils.js"></script>
+<script src="opdrachten.js"></script>
+<script src="namen.js"></script>
+<script>
+/* De opdrachten, eisen en de rubric staan in opdrachten.js (docent-instellingen). */
+const BP = window.BOUWPLAATS;
+const CONFIG = { titel: BP.titel, verbergen: BP.verbergen || [], regels: [], opdracht: '', fases: [0,0,0], startScenario: 'leeg' };
+
+
+/* Originele indeling van de bouwplaats uit het kit-bestand (voorbeeldscenario) */
+const LAYOUT = [{"t": "tower-crane-mast", "p": [4, 0, -14], "r": [0, 0, 0, 1], "s": [1, 1, 1]}, {"t": "tower-crane", "p": [4, 18.01, -14], "r": [0, 0, 0, 1], "s": [1, 1, 1]}];
+
+(function(){
+document.getElementById('title').textContent=CONFIG.titel;
+document.getElementById('assign').textContent=CONFIG.opdracht;
+
+// ---------- three basis ----------
+const canvas=document.getElementById('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#dfe6ea');scene.fog=new THREE.Fog('#dfe6ea',180,420);
+const camera=new THREE.PerspectiveCamera(42,innerWidth/innerHeight,0.3,1500);
+camera.position.set(36,40,-50);
+const controls=new THREE.OrbitControls(camera,canvas);
+controls.target.set(0,0,9);controls.enableDamping=true;controls.dampingFactor=0.1;
+controls.maxPolarAngle=Math.PI*0.49;controls.minDistance=4;controls.maxDistance=260;
+controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+scene.add(new THREE.HemisphereLight('#ffffff','#9a9282',0.75));
+const sun=new THREE.DirectionalLight('#fff6e8',0.95);
+sun.position.set(40,80,-35);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:260});
+sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.04;
+sun.target.position.set(0,0,9);scene.add(sun,sun.target);
+const terrainMats=[];
+renderer.xr.enabled=true;
+const stage=new THREE.Group();scene.add(stage);
+const world=new THREE.Group();stage.add(world);
+const dolly=new THREE.Group();scene.add(dolly);dolly.add(camera);
+// ---------- LOCATIE: Martinitorenstraat 2–18, Tilburg ----------
+const W=5.8,D=10,EAVE=5.8,RISE=4.0,GW=3.0,GD=6.5,GSET=0.8,PAIR=2*(W+GW),X0=-1.5*PAIR;
+const TERREIN={x0:-27.6,z0:-5,x1:27.6,z1:28.5};   // bouwterrein (lokale meters)
+const RIJBAAN={x0:-80,z0:-13,x1:80,z1:-7};
+const HOUSES=[];                                   // bouwvlakken woningen + garages
+const fixedG=new THREE.Group();stage.add(fixedG);
+const envMats=[];
+function emat(c,o){const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.88},o||{}));envMats.push(m);return m;}
+const EM={grass:emat('#b7c49c'),road:emat('#9b9a95'),walk:emat('#d3cfc6'),sand:emat('#d9c9a3'),white:emat('#f1efea'),whiteRoof:emat('#e2dfd8'),
+  concrete:emat('#b9b6af'),ks:emat('#e7e3d8'),brick:emat('#b59a7e'),tiles:emat('#3f4247',{roughness:0.7}),glass:emat('#6d8796',{roughness:0.25,metalness:0.2}),frame:emat('#2f3236'),timber:emat('#c9a26e'),dark:emat('#3b3e42'),trunk:emat('#9a8670'),crown:emat('#c9d6b6'),line:emat('#f4f2ee')};
+function eb(x0,y0,z0,x1,y1,z1,m,p){const g=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x1-x0),Math.abs(y1-y0),Math.abs(z1-z0)),m);
+  g.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);g.castShadow=true;g.receiveShadow=true;(p||fixedG).add(g);return g;}
+const atticCache={};
+function gableRoof(x0,x1,z0,d,eave,rise,ovA,ovB,roofM,wallM,p){
+  const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(-d,0);sh.lineTo(-d/2,rise);sh.lineTo(0,0);
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:x1-x0,bevelEnabled:false});geo.rotateY(Math.PI/2);
+  if(!atticCache[wallM.uuid]){const a=wallM.clone();a.side=THREE.DoubleSide;atticCache[wallM.uuid]=a;envMats.push(a);terrainMats.push(a);}
+  const at=new THREE.Mesh(geo,atticCache[wallM.uuid]);at.position.set(x0,eave,z0);at.castShadow=at.receiveShadow=true;p.add(at);
+  const a=Math.atan(rise/(d/2)),s=Math.hypot(d/2,rise),ov=0.45,L=s+ov,t=0.18,lenX=(x1-x0)+ovA+ovB,cx=(x0-ovA+x1+ovB)/2;
+  const f=new THREE.Mesh(new THREE.BoxGeometry(lenX,t,L),roofM);f.position.set(cx,eave+rise/2-ov/2*Math.sin(a)+Math.cos(a)*t/2,z0+d/4-ov/2*Math.cos(a)-Math.sin(a)*t/2);f.rotation.x=-a;
+  const b=f.clone();b.position.z=z0+3*d/4+ov/2*Math.cos(a)+Math.sin(a)*t/2;b.rotation.x=a;
+  [f,b].forEach(m=>{m.castShadow=m.receiveShadow=true;p.add(m);});
+}
+function envLabel(text,x,y,z,size,dark,parent){
+  const c=document.createElement('canvas'),x2=c.getContext('2d');x2.font='700 44px Barlow, sans-serif';
+  c.width=Math.ceil(x2.measureText(text).width+48);c.height=76;x2.font='700 44px Barlow, sans-serif';
+  x2.fillStyle=dark?'rgba(29,31,34,.9)':'rgba(255,255,255,.92)';x2.beginPath();x2.moveTo(16,0);x2.arcTo(c.width,0,c.width,c.height,16);x2.arcTo(c.width,c.height,0,c.height,16);x2.arcTo(0,c.height,0,0,16);x2.arcTo(0,0,c.width,0,16);x2.fill();
+  x2.fillStyle=dark?'#f2b705':'#1d1f22';x2.textBaseline='middle';x2.fillText(text,24,40);
+  const tex=new THREE.CanvasTexture(c);tex.encoding=THREE.sRGBEncoding;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false}));sp.scale.set(size*c.width/c.height,size,1);sp.position.set(x,y,z);sp.renderOrder=4;(parent||fixedG).add(sp);return sp;
+}
+function casco(cx,dir,ph,nr){
+  const g=new THREE.Group();houseG.add(g);
+  const x0=dir>0?cx:cx-W,x1=dir>0?cx+W:cx,gx0=dir>0?cx+W:cx-W-GW,gx1=gx0+GW,t=0.3;
+  const wm=ph>=3?EM.brick:EM.ks,rm=ph>=3?EM.tiles:EM.timber,op=ph>=3?EM.glass:EM.dark;
+  HOUSES.push({nr,x0:Math.min(x0,gx0),x1:Math.max(x1,gx1),z0:0,z1:D,hx0:x0,hx1:x1});
+  eb(x0,0,0,x1,0.25,D,EM.concrete,g);eb(gx0,0,GSET,gx1,0.2,GSET+GD,EM.concrete,g);
+  if(ph>=1){
+    eb(x0,0.25,0,x1,3,t,wm,g);eb(x0,0.25,D-t,x1,3,D,wm,g);eb(x0,0.25,t,x0+t,3,D-t,wm,g);eb(x1-t,0.25,t,x1,3,D-t,wm,g);
+    eb(x0+t,2.7,t,x1-t,3,D-t,EM.concrete,g);
+    eb(gx0,0.2,GSET,gx1,2.9,GSET+GD,wm,g);
+    const wx=dir>0?x0+3.6:x1-3.6,dx=dir>0?x0+0.85:x1-0.85;
+    eb(wx-1.4,0.6,-0.02,wx+1.4,2.4,0.01,op,g);eb(dx-0.5,0.25,-0.02,dx+0.5,2.5,0.01,ph>=3?EM.frame:op,g);
+    eb(wx-1.9,0.25,D-0.01,wx+1.9,2.6,D+0.02,op,g);
+    if(ph>=3){const gd0=gx0+0.3,gd1=gx1-0.3;eb(gd0,0.2,GSET-0.03,gd1,2.3,GSET,EM.frame,g);eb(gx0-0.02,2.9,GSET-0.05,gx1+0.02,3.1,GSET+GD+0.05,EM.frame,g);}
+  }
+  if(ph>=2){
+    eb(x0,3,0,x1,EAVE,t,wm,g);eb(x0,3,D-t,x1,EAVE,D,wm,g);eb(x0,3,t,x0+t,EAVE,D-t,wm,g);eb(x1-t,3,t,x1,EAVE,D-t,wm,g);
+    const ux=dir>0?x0+3.9:x1-3.9;eb(ux-1.1,3.7,-0.02,ux+1.1,5.3,0.01,op,g);
+    if(ph>=3){const bx=dir>0?x0+1.5:x1-1.5;eb(bx-0.6,3.8,D-0.01,bx+0.6,5.1,D+0.02,op,g);eb(bx+2.2-0.6,3.8,D-0.01,bx+2.2+0.6,5.1,D+0.02,op,g);}
+    if(dir>0)gableRoof(x0,x1,0,D,EAVE,RISE,0,0.35,rm,wm,g);else gableRoof(x0,x1,0,D,EAVE,RISE,0.35,0,rm,wm,g);
+  }
+  envLabel('Woning '+nr,(x0+x1)/2,ph>=2?EAVE+RISE+1.5:(ph>=1?4.4:1.8),D/2,1.1,false,houseG);
+}
+function tree(x,z,s){const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.12*s,0.16*s,2.4*s,8),EM.trunk);tr.position.set(x,1.2*s,z);tr.castShadow=true;fixedG.add(tr);
+  const cr=new THREE.Mesh(new THREE.SphereGeometry(1.6*s,16,12),EM.crown);cr.position.set(x,3.4*s,z);cr.castShadow=cr.receiveShadow=true;fixedG.add(cr);}
+function whiteBlock(x0,x1,z0,d){eb(x0,0,z0,x1,5.8,z0+d,EM.white);gableRoof(x0,x1,z0,d,5.8,3.6,0.25,0.25,EM.whiteRoof,EM.white,fixedG);}
+(function buildLocation(){
+  eb(-110,-0.3,-90,110,-0.02,110,EM.grass);
+  eb(-110,-0.02,RIJBAAN.z0,110,0.0,RIJBAAN.z1,EM.road);
+  eb(-110,-0.02,-7,110,0.06,-5,EM.walk);eb(-110,-0.02,-15,110,0.06,-13,EM.walk);
+  eb(TERREIN.x0,-0.02,TERREIN.z0,TERREIN.x1,0.015,TERREIN.z1,EM.sand);
+  eb(-30.2,-0.02,-5,-27.8,0.03,46,EM.walk);eb(27.8,-0.02,-5,30.2,0.03,46,EM.walk);
+  for(let x=-56;x<=56;x+=5.5)eb(x-0.05,0.0,-8.9,x+0.05,0.012,-7,EM.line);
+  for(let x=-50;x<=50;x+=12){if(Math.abs(x)>30)tree(x,-6,1);tree(x+6,-14,1);}
+  [[-58,-36],[-34,-8],[-6,20],[22,46],[48,58]].forEach(([a,b])=>whiteBlock(a,b,-28,9));
+  whiteBlock(-58,-31,0,9.2);whiteBlock(31,58,0,9.2);
+  [[-58,-30],[-26,2],[6,32],[36,58]].forEach(([a,b])=>whiteBlock(a,b,34,9));
+  [[-50,30],[-20,31],[12,30],[44,31]].forEach(([x,z])=>tree(x,z,1.1));
+  // bouwterreingrens (gestippeld)
+  const T=TERREIN,pts=[[T.x0,T.z0],[T.x1,T.z0],[T.x1,T.z1],[T.x0,T.z1],[T.x0,T.z0]].map(([x,z])=>new THREE.Vector3(x,0.09,z));
+  const ln=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xc4462f,dashSize:1.2,gapSize:0.8}));ln.computeLineDistances();fixedG.add(ln);
+  envLabel('Bouwterrein ± 55 × 33 m',T.x0+9,1.4,T.z1-1.5,1.2,true);
+  envLabel('Martinitorenstraat · rijbaan vrijhouden',-40,1.6,-10,1.3,true);
+  envLabel('buren',-44,7.8,4.5,1);envLabel('buren',44,7.8,4.5,1);
+})();
+terrainMats.push(...envMats);
+const houseG=new THREE.Group();fixedG.add(houseG);
+function buildHouses(fases){
+  while(houseG.children.length)houseG.remove(houseG.children[0]);HOUSES.length=0;
+  for(let i=0;i<3;i++){const cx=X0+i*PAIR+GW+W;casco(cx,-1,fases[i]||0,i*2+1);casco(cx,1,fases[i]||0,i*2+2);}
+}
+buildHouses(BP.opdrachten[0].fases);
+const craneRings=new THREE.Group();stage.add(craneRings);
+let CRANE_R=40;
+
+
+// ---------- laden ----------
+const PROTO={};let terrain=null;let THUMBS={};
+const loader=new THREE.GLTFLoader();
+const prog=[0,0],tot=[7224192,10067136];
+function setProg(){const p=(prog[0]+prog[1])/(tot[0]+tot[1]);document.getElementById('lbar').style.width=Math.min(100,p*100)+'%';document.getElementById('ltxt').textContent=Math.round(p*100)+'% van 17 MB';}
+function load(url,i){return new Promise((res,rej)=>{const k=url.slice(-4,-3);const sc=document.createElement('script');sc.src=url;
+  sc.onload=()=>{try{const b64=window.KIT[k];const bin=atob(b64);const u=new Uint8Array(bin.length);for(let n=0;n<bin.length;n++)u[n]=bin.charCodeAt(n);
+    delete window.KIT[k];prog[i]=tot[i];setProg();loader.parse(u.buffer,'',res,rej);}catch(e){rej(e);}};
+  sc.onerror=()=>rej('kan '+url+' niet laden');document.head.appendChild(sc);});}
+Promise.all([load('models/kit-a.js',0),load('models/kit-b.js',1)]).then(gs=>{
+  gs.forEach(g=>{const root=g.scene.children[0];[...root.children].forEach(o=>{
+    o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.isSkinnedMesh)m.frustumCulled=false;}});
+    if(o.name==='construction-site-terrain'){terrain=o;stage.add(o);o.traverse(m=>{if(m.isMesh){m.castShadow=false;[].concat(m.material).forEach(x=>{if(!terrainMats.includes(x))terrainMats.push(x);});}});return;}
+    root.remove(o);o.position.set(0,0,0);o.quaternion.identity();PROTO[o.name]=o;});});
+  // torenkraan = mast + kraan als één object
+  if(PROTO['tower-crane-mast']&&PROTO['tower-crane']){
+    const m=LAYOUT.find(e=>e.t==='tower-crane-mast'),k=LAYOUT.find(e=>e.t==='tower-crane');
+    const g=new THREE.Group();g.name='tower-crane-mast';g.add(PROTO['tower-crane-mast']);
+    const cr=PROTO['tower-crane'];const off=new THREE.Vector3(k.p[0]-m.p[0],k.p[1]-m.p[1],k.p[2]-m.p[2]);cr.position.copy(off);g.add(cr);
+    PROTO['tower-crane-mast']=g;delete PROTO['tower-crane'];
+  }
+  if(PROTO['tower-crane-mast']){const p=PROTO['tower-crane-mast'];p.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(p);CRANE_R=Math.max(-b.min.x,b.max.x,-b.min.z,b.max.z);}
+  ['mesh-fence-run','hoarding-run'].forEach(t=>{if(PROTO[t]){PROTO[t].updateMatrixWorld(true);const z=new THREE.Box3().setFromObject(PROTO[t]).getSize(new THREE.Vector3());FENCE_LEN[t]=Math.max(1,Math.max(z.x,z.z));}});
+  scene.updateMatrixWorld(true);
+  buildPalette();
+  start();
+  document.getElementById('loading').style.display='none';
+}).catch(err=>{document.getElementById('ltxt').textContent='Laden mislukt: '+err;console.error(err);});
+
+// ---------- palet met miniaturen ----------
+function thumbs(){
+  const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(200,150);r.outputEncoding=THREE.sRGBEncoding;
+  const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#fff','#888',0.9));const d=new THREE.DirectionalLight('#fff',0.8);d.position.set(3,5,4);s.add(d);
+  const cam=new THREE.PerspectiveCamera(30,4/3,0.05,500);const out={};
+  Object.keys(PROTO).forEach(t=>{
+    const o=THREE.SkeletonUtils.clone(PROTO[t]);s.add(o);o.updateMatrixWorld(true);
+    const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),rad=Math.max(0.3,b.getSize(new THREE.Vector3()).length()/2);
+    const dir=new THREE.Vector3(1,0.75,1.25).normalize();cam.position.copy(c).addScaledVector(dir,rad/Math.sin(THREE.MathUtils.degToRad(15))*0.92);cam.lookAt(c);
+    r.render(s,cam);out[t]=r.domElement.toDataURL('image/png');s.remove(o);});
+  r.dispose();return out;
+}
+let placingType=null,ghost=null;
+function buildPalette(){
+  const im=thumbs();THUMBS=im;const list=document.getElementById('plist');list.innerHTML='';
+  const types=Object.keys(PROTO).filter(t=>!CONFIG.verbergen.includes(t));
+  const cats=CATS.concat([...new Set(types.map(t=>(NAMES[t]||[0,'Overig'])[1]))].filter(c=>!CATS.includes(c)));
+  cats.forEach(cat=>{
+    const ts=types.filter(t=>(NAMES[t]||[0,'Overig'])[1]===cat);if(!ts.length)return;
+    const h=document.createElement('div');h.className='cat';h.innerHTML=`<span>${cat}</span><span>${ts.length}</span>`;list.appendChild(h);
+    const g=document.createElement('div');g.className='grid';list.appendChild(g);
+    ts.sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).forEach(t=>{
+      const c=document.createElement('div');c.className='card';c.draggable=true;c.dataset.t=t;c.dataset.n=(nameOf(t)+' '+t+' '+cat).toLowerCase();
+      c.innerHTML=`<img src="${im[t]}" alt=""><span>${nameOf(t)}</span>`;
+      c.onclick=()=>startPlacing(t);
+      c.ondragstart=e=>{e.dataTransfer.setData('text/plain',t);cancelPlacing();};
+      g.appendChild(c);});
+  });
+  document.getElementById('search').oninput=e=>{const q=e.target.value.toLowerCase().trim();
+    list.querySelectorAll('.card').forEach(c=>c.style.display=!q||c.dataset.n.includes(q)?'':'none');
+    list.querySelectorAll('.cat').forEach(h=>{const g=h.nextSibling;const any=[...g.children].some(c=>c.style.display!=='none');h.style.display=g.style.display=any?'':'none';});};
+}
+
+// ---------- objecten ----------
+function make(t){const p=PROTO[t];if(!p)return null;const o=THREE.SkeletonUtils.clone(p);o.userData={placed:true,type:t};return o;}
+const r2=v=>Math.round(v*100)/100;
+function serialize(){return JSON.stringify(world.children.map(o=>({t:o.userData.type,x:r2(o.position.x),y:r2(o.position.y),z:r2(o.position.z),r:Math.round(o.rotation.y*1000)/1000})));}
+function rebuild(json){
+  select(null);while(world.children.length)world.remove(world.children[0]);
+  JSON.parse(json).forEach(e=>{const o=make(e.t);if(!o)return;o.position.set(e.x,e.y,e.z);o.rotation.set(0,e.r||0,0);world.add(o);});
+  afterChange(false);
+}
+function layoutState(){
+  const q=new THREE.Quaternion(),eu=new THREE.Euler();
+  return JSON.stringify(LAYOUT.filter(e=>PROTO[e.t]).map(e=>{q.set(...e.r);eu.setFromQuaternion(q,'YXZ');return{t:e.t,x:e.p[0],y:e.p[1],z:e.p[2],r:Math.round(eu.y*1000)/1000};}));
+}
+
+// ---------- geschiedenis & opslag ----------
+let undo=[],redo=[],cur='[]';
+let KEY='',OPD=null,reviewMode=false;
+const PFX='bouwplaats-martinitoren-',SKEY=PFX+'student';
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function studentInfo(){return lsGet(SKEY,{})||{};}
+function saveStudent(info){lsSet(SKEY,Object.assign(studentInfo(),info));}
+function store(){if(reviewMode||!KEY)return;lsSet(KEY,{state:cur});}
+function commit(){const s=serialize();if(s===cur)return;undo.push(cur);if(undo.length>100)undo.shift();redo=[];cur=s;afterChange(true);}
+function afterChange(save){if(save)store();evaluate();updateUndo();document.getElementById('status').textContent=world.children.length+' objecten'+(placingType?' · plaatsen: '+nameOf(placingType)+' (Esc = stoppen)':'');}
+function updateUndo(){document.getElementById('bUndo').disabled=!undo.length;document.getElementById('bRedo').disabled=!redo.length;}
+function doUndo(){if(!undo.length)return;redo.push(cur);cur=undo.pop();rebuild(cur);store();}
+function doRedo(){if(!redo.length)return;undo.push(cur);cur=redo.pop();rebuild(cur);store();}
+function setScenario(json,msg){undo.push(cur);redo=[];cur=json;rebuild(cur);store();toast(msg);}
+function setOpdracht(id,state){
+  const o=BP.opdrachten.find(x=>x.id===id)||BP.opdrachten[0];OPD=o;
+  CONFIG.regels=o.regels;CONFIG.opdracht=o.opdracht;CONFIG.fases=o.fases;KEY=PFX+'v2-'+o.id;
+  document.getElementById('assign').textContent=o.opdracht;document.getElementById('opdTitle').textContent=o.titel;document.getElementById('opd').value=o.id;
+  if(typeof cancelPlacing==='function')cancelPlacing();
+  buildHouses(o.fases);hCache.clear();
+  if(state===undefined){const saved=lsGet(KEY,null);state=saved&&saved.state?saved.state:'[]';}
+  undo=[];redo=[];cur=state;rebuild(cur);
+  if(!reviewMode){lsSet(PFX+'laatste',o.id);if(location.hash!=='#'+o.id)history.replaceState(null,'','#'+o.id);}
+}
+function chooseOpdracht(first){
+  modal(`<h3>${first?'Welkom! ':''}Kies een opdracht</h3><p>Je richt de bouwplaats in van de Martinitorenstraat 2–18 in Tilburg. Elke opdracht is een andere bouwfase met eigen eisen. Je werk wordt per opdracht automatisch bewaard in deze browser. Ben je klaar, kies dan <b>📤 Inleveren</b>.</p>
+    <div class="opdc">${BP.opdrachten.map(o=>`<button data-o="${o.id}"><b>${esc(o.titel)}</b><small>${esc(o.opdracht.slice(0,160))}…</small></button>`).join('')}</div>`,
+    close=>{document.querySelectorAll('.opdc button').forEach(b=>b.onclick=()=>{close();setOpdracht(b.dataset.o);});});
+}
+function openSubmission(d,review){
+  const objs=(Array.isArray(d)?d:(d.objecten||[])).filter(o=>PROTO[o.t]);
+  const opdId=(d.opdracht&&d.opdracht.id)||(OPD&&OPD.id)||BP.opdrachten[0].id;
+  if(review){
+    reviewMode=true;const r=document.getElementById('review');r.style.display='block';
+    r.innerHTML=`Beoordelingsweergave: ${esc(d.student&&d.student.naam||'onbekende student')}${d.student&&d.student.klas?' ('+esc(d.student.klas)+')':''} · ${esc(d.opdracht&&d.opdracht.titel||'')} — wijzigingen worden niet bewaard <button id="rvExit">Sluiten</button>`;
+    document.getElementById('rvExit').onclick=()=>{location.href=location.pathname;};
+    document.getElementById('opd').disabled=true;
+  }
+  setOpdracht(opdId,JSON.stringify(objs));
+  if(!review)store();
+}
+function start(){
+  const sel=document.getElementById('opd');
+  sel.innerHTML=BP.opdrachten.map(o=>`<option value="${o.id}">${esc(o.titel)}</option>`).join('');
+  sel.onchange=()=>{if(reviewMode)return;setOpdracht(sel.value);toast(OPD.titel+' geopend');};
+  document.getElementById('student').value=studentInfo().naam||'';
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='review'){const d=lsGet(PFX+'review',null);if(d){openSubmission(d,true);return;}}
+  const last=lsGet(PFX+'laatste',null);
+  if(BP.opdrachten.some(o=>o.id===h)){setOpdracht(h);return;}
+  setOpdracht(last||BP.opdrachten[0].id);
+  if(!last)chooseOpdracht(true);
+}
+document.getElementById('student').oninput=e=>saveStudent({naam:e.target.value});
+
+// ---------- grond & raycasting ----------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+const vray=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0),hCache=new Map();
+function setRay(cx,cy){const r=canvas.getBoundingClientRect();ndc.set((cx-r.left)/r.width*2-1,-(cy-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);}
+function groundPoint(cx,cy){setRay(cx,cy);const p=new THREE.Vector3();return ray.ray.intersectPlane(plane,p)?p:null;}
+function heightAt(x,z){const k=Math.round(x*2)+'|'+Math.round(z*2);if(hCache.has(k))return hCache.get(k);let y=0;
+  if(terrain){stage.updateMatrixWorld();const o=stage.localToWorld(new THREE.Vector3(x,400,z));vray.set(o,DOWN);const h=vray.intersectObject(terrain,true);if(h.length)y=stage.worldToLocal(h[0].point.clone()).y;}
+  if(Math.abs(y)>3)y=0;hCache.set(k,y);return y;}
+function snap(v){const s=+document.getElementById('snap').value;return s?Math.round(v/s)*s:v;}
+function pick(cx,cy){setRay(cx,cy);const h=ray.intersectObjects(world.children,true);for(const i of h){let o=i.object;while(o&&!o.userData.placed)o=o.parent;if(o)return o;}return null;}
+function placeAt(o,x,z){x=snap(x);z=snap(z);o.position.set(x,heightAt(x,z),z);}
+
+// ---------- selectie ----------
+let sel=null,helper=null;
+function select(o){
+  sel=o;if(helper){scene.remove(helper);helper=null;}
+  if(o){helper=new THREE.BoxHelper(o,0xf2b705);helper.material.depthTest=false;helper.renderOrder=5;scene.add(helper);}
+  renderProp();
+}
+function renderProp(){
+  const p=document.getElementById('prop');
+  if(!sel){p.innerHTML='<h3>Geselecteerd</h3><div class="empty">Klik op een object in de bouwplaats om het te selecteren.</div>';return;}
+  const deg=Math.round(THREE.MathUtils.radToDeg(sel.rotation.y));
+  p.innerHTML=`<h3>Geselecteerd</h3><div class="name">${nameOf(sel.userData.type)}</div>
+   <div class="row"><div><label>X (m)</label><input id="pX" type="number" step="0.5" value="${r2(sel.position.x)}"></div>
+   <div><label>Z (m)</label><input id="pZ" type="number" step="0.5" value="${r2(sel.position.z)}"></div>
+   <div><label>Draai °</label><input id="pR" type="number" step="15" value="${((deg%360)+360)%360}"></div></div>
+   <div class="btns"><button id="r-">⟲ 90°</button><button id="r+">⟳ 90°</button><button id="dup">Dupliceren</button><button id="del" class="del">Verwijderen</button></div>`;
+  const ch=()=>{const x=+document.getElementById('pX').value,z=+document.getElementById('pZ').value,r=+document.getElementById('pR').value;
+    sel.position.set(x,heightAt(x,z),z);sel.rotation.y=THREE.MathUtils.degToRad(r);commit();};
+  ['pX','pZ','pR'].forEach(id=>document.getElementById(id).onchange=ch);
+  document.getElementById('r-').onclick=()=>rotSel(-90);document.getElementById('r+').onclick=()=>rotSel(90);
+  document.getElementById('dup').onclick=dupSel;document.getElementById('del').onclick=delSel;
+}
+function rotSel(d){if(!sel)return;sel.rotation.y+=THREE.MathUtils.degToRad(d);commit();renderProp();}
+function delSel(){if(!sel)return;world.remove(sel);select(null);commit();}
+function dupSel(){if(!sel)return;const o=make(sel.userData.type);const s=+document.getElementById('snap').value||1;o.rotation.y=sel.rotation.y;placeAt(o,sel.position.x+Math.max(2,s),sel.position.z+Math.max(2,s));world.add(o);commit();select(o);}
+
+// ---------- plaatsen ----------
+function startPlacing(t){if(fencing)setFence(false);cancelPlacing();placingType=t;ghost=make(t);ghost.visible=false;stage.add(ghost);controls.enableZoom=false;
+  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t===t));afterChange(false);canvas.focus();}
+function cancelPlacing(){if(ghost)stage.remove(ghost);ghost=null;placingType=null;controls.enableZoom=true;document.querySelectorAll('.card.on').forEach(c=>c.classList.remove('on'));afterChange(false);}
+function commitPlace(keep){const o=make(placingType);o.position.copy(ghost.position);o.rotation.y=ghost.rotation.y;world.add(o);commit();
+  if(!keep){cancelPlacing();select(o);}}
+canvas.addEventListener('dragover',e=>e.preventDefault());
+canvas.addEventListener('drop',e=>{e.preventDefault();const t=e.dataTransfer.getData('text/plain');if(!PROTO[t])return;const p=groundPoint(e.clientX,e.clientY);if(!p)return;
+  const o=make(t);placeAt(o,p.x,p.z);world.add(o);commit();select(o);});
+
+// ---------- hekwerk trekken ----------
+const FENCE_LEN={'mesh-fence-run':4,'hoarding-run':4};
+let fencing=false,fA=null;const fPrev=new THREE.Group();stage.add(fPrev);
+const fMat=new THREE.LineBasicMaterial({color:0xc4462f,depthTest:false});
+function clearFP(keepA){while(fPrev.children.length)fPrev.remove(fPrev.children[0]);if(keepA&&fA){const m=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,10),new THREE.MeshBasicMaterial({color:0xc4462f,depthTest:false}));m.renderOrder=6;m.position.set(fA.x,0.3,fA.z);fPrev.add(m);}}
+function setFence(on){fencing=on;fA=null;clearFP();document.getElementById('bFence').classList.toggle('on',on);
+  if(on){cancelPlacing();if(measuring)setMeasure(false);select(null);toast('Klik het begin- en eindpunt van het hekwerk (Shift+klik = schutting). Esc = stoppen');}}
+function fencePreview(p){if(!fA)return;clearFP(true);const x=snap(p.x),z=snap(p.z);
+  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(fA.x,0.3,fA.z),new THREE.Vector3(x,0.3,z)]),fMat);l.renderOrder=6;fPrev.add(l);}
+function fenceClick(p,shift){const x=snap(p.x),z=snap(p.z);
+  if(!fA){fA={x,z};clearFP(true);return;}
+  const dx=x-fA.x,dz=z-fA.z,L=Math.hypot(dx,dz);if(L<1)return;
+  const t=shift?'hoarding-run':'mesh-fence-run';if(!PROTO[t])return;
+  const n=Math.max(1,Math.round(L/FENCE_LEN[t])),ang=Math.atan2(-dz,dx);
+  for(let i=0;i<n;i++){const o=make(t),f=(i+0.5)/n;o.position.set(fA.x+dx*f,0,fA.z+dz*f);o.position.y=heightAt(o.position.x,o.position.z);o.rotation.y=ang;world.add(o);}
+  commit();toast(n+(shift?' schuttingdelen':' bouwhekken')+' geplaatst – klik verder of Esc');fA={x,z};clearFP(true);}
+
+// ---------- meten ----------
+let measuring=false,mA=null;const mGroup=new THREE.Group();stage.add(mGroup);
+function setMeasure(on){measuring=on;mA=null;document.getElementById('bMeasure').classList.toggle('on',on);if(!on)clearMeasure();else toast('Klik twee punten op het terrein om te meten');}
+function clearMeasure(){while(mGroup.children.length)mGroup.remove(mGroup.children[0]);}
+function marker(p){const m=new THREE.Mesh(new THREE.SphereGeometry(0.25,16,12),new THREE.MeshBasicMaterial({color:0xf2b705,depthTest:false}));m.position.copy(p);m.renderOrder=6;mGroup.add(m);}
+function textSprite(t){const c=document.createElement('canvas');c.width=256;c.height=80;const x=c.getContext('2d');x.fillStyle='#1d1f22';x.beginPath();x.moveTo(16,0);x.arcTo(256,0,256,80,16);x.arcTo(256,80,0,80,16);x.arcTo(0,80,0,0,16);x.arcTo(0,0,256,0,16);x.fill();
+  x.fillStyle='#f2b705';x.font='700 44px Barlow, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,128,42);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(4.8,1.5,1);s.renderOrder=7;return s;}
+function measureClick(p){p.y=heightAt(p.x,p.z)+0.15;
+  if(!mA){clearMeasure();mA=p.clone();marker(p);return;}
+  marker(p);const g=new THREE.BufferGeometry().setFromPoints([mA,p]);const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xf2b705,depthTest:false}));l.renderOrder=6;mGroup.add(l);
+  const d=Math.hypot(p.x-mA.x,p.z-mA.z);const s=textSprite(d.toFixed(1).replace('.',',')+' m');s.position.set((mA.x+p.x)/2,Math.max(mA.y,p.y)+1.6,(mA.z+p.z)/2);mGroup.add(s);mA=null;}
+
+// ---------- muis ----------
+let dragging=false,dragOff=new THREE.Vector3(),downXY=null,moved=false;
+canvas.addEventListener('pointerdown',e=>{
+  canvas.focus();downXY=[e.clientX,e.clientY];moved=false;if(e.button!==0)return;
+  const gp=groundPoint(e.clientX,e.clientY);
+  if(fencing){if(gp){fenceClick(gp,e.shiftKey);controls.enabled=false;}return;}
+  if(measuring){if(gp){measureClick(gp);controls.enabled=false;}return;}
+  if(placingType){if(ghost.visible)commitPlace(e.shiftKey);controls.enabled=false;return;}
+  const o=pick(e.clientX,e.clientY);
+  if(o){select(o);dragging=true;controls.enabled=false;if(gp)dragOff.set(o.position.x-gp.x,0,o.position.z-gp.z);canvas.setPointerCapture(e.pointerId);}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(downXY&&Math.hypot(e.clientX-downXY[0],e.clientY-downXY[1])>4)moved=true;
+  if(fencing&&fA){const p=groundPoint(e.clientX,e.clientY);if(p)fencePreview(p);}
+  if(placingType&&ghost){const p=groundPoint(e.clientX,e.clientY);if(p){placeAt(ghost,p.x,p.z);ghost.visible=true;}}
+  else if(dragging&&sel){const p=groundPoint(e.clientX,e.clientY);if(p){placeAt(sel,p.x+dragOff.x,p.z+dragOff.z);}}
+});
+canvas.addEventListener('pointerup',e=>{
+  if(dragging){dragging=false;if(moved){commit();renderProp();}}
+  else if(e.button===0&&!moved&&!placingType&&!measuring&&!fencing&&downXY&&!pick(e.clientX,e.clientY))select(null);
+  controls.enabled=true;downXY=null;
+});
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();});
+canvas.addEventListener('wheel',e=>{
+  const tgt=placingType?ghost:(dragging?sel:null);if(!tgt)return;e.preventDefault();
+  tgt.rotation.y+=THREE.MathUtils.degToRad(e.deltaY>0?15:-15);if(dragging)renderProp();
+},{passive:false});
+
+// ---------- toetsenbord ----------
+addEventListener('keydown',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+  const k=e.key.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;
+  if(ctrl&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return;}
+  if(ctrl&&k==='y'){e.preventDefault();doRedo();return;}
+  if(ctrl&&k==='d'){e.preventDefault();dupSel();return;}
+  if(k==='f'&&!ctrl){setFence(!fencing);return;}
+  if(k==='escape'){if(fencing){setFence(false);return;}if(placingType)cancelPlacing();else if(measuring)setMeasure(false);else select(null);return;}
+  if(k==='m'){setMeasure(!measuring);return;}
+  if(k==='h'){document.body.classList.toggle('hideui');return;}
+  if(k==='t'){topView();return;}
+  const tgt=placingType?ghost:sel;
+  if(k==='r'&&tgt){tgt.rotation.y+=THREE.MathUtils.degToRad(e.shiftKey?-90:90);if(sel===tgt)commit();renderProp();return;}
+  if((k==='q'||k==='e')&&tgt){tgt.rotation.y+=THREE.MathUtils.degToRad(k==='q'?-15:15);if(sel===tgt)commit();renderProp();return;}
+  if(!sel)return;
+  if(k==='delete'||k==='backspace'){e.preventDefault();delSel();return;}
+  if(k==='d'){dupSel();return;}
+  const st=+document.getElementById('snap').value||0.5;
+  const mv={arrowleft:[-st,0],arrowright:[st,0],arrowup:[0,-st],arrowdown:[0,st]}[k];
+  if(mv){e.preventDefault();// verschuif relatief aan de kijkrichting
+    const f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;f.normalize();const r=new THREE.Vector3(-f.z,0,f.x);
+    const d=r.multiplyScalar(mv[0]).add(f.multiplyScalar(-mv[1]));
+    const ax=Math.abs(d.x)>Math.abs(d.z)?[Math.sign(d.x)*st,0]:[0,Math.sign(d.z)*st];
+    placeAt(sel,sel.position.x+ax[0],sel.position.z+ax[1]);commit();renderProp();}
+});
+
+// ---------- camera ----------
+let tw=null;
+function fly(p,t){tw={s:performance.now(),p0:camera.position.clone(),t0:controls.target.clone(),p1:p,t1:t};}
+function topView(){const t=controls.target.clone();fly(new THREE.Vector3(t.x,95,t.z+0.01),t);}
+
+// ---------- controle-eisen ----------
+function boxOf(o){const w=new THREE.Box3().setFromObject(o),b=new THREE.Box3();stage.updateMatrixWorld();
+  [[w.min.x,w.min.z],[w.max.x,w.max.z],[w.min.x,w.max.z],[w.max.x,w.min.z]].forEach(([x,z])=>b.expandByPoint(stage.worldToLocal(new THREE.Vector3(x,w.min.y,z))));
+  b.expandByPoint(stage.worldToLocal(new THREE.Vector3(w.max.x,w.max.y,w.max.z)));return b;}
+function gap(a,b){const dx=Math.max(a.min.x-b.max.x,b.min.x-a.max.x,0),dz=Math.max(a.min.z-b.max.z,b.min.z-a.max.z,0);return Math.hypot(dx,dz);}
+function ptBox(x,z,b){const dx=Math.max(b.min.x-x,0,x-b.max.x),dz=Math.max(b.min.z-z,0,z-b.max.z);return Math.hypot(dx,dz);}
+const fmt=v=>v.toFixed(1).replace('.',',');
+function drawCraneRings(cranes){
+  while(craneRings.children.length)craneRings.remove(craneRings.children[0]);
+  cranes.forEach(c=>{const pts=[];for(let i=0;i<=96;i++){const a=i/96*Math.PI*2;pts.push(new THREE.Vector3(c.position.x+Math.cos(a)*CRANE_R,0.15,c.position.z+Math.sin(a)*CRANE_R));}
+    const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineDashedMaterial({color:0xf2b705,dashSize:1.5,gapSize:1}));l.computeLineDistances();craneRings.add(l);});
+}
+let RESULTS=[];
+function evaluate(){
+  RESULTS=[];
+  const by={};world.children.forEach(o=>{(by[o.userData.type]=by[o.userData.type]||[]).push(o);});
+  const boxes=new Map();const B=o=>{if(!boxes.has(o))boxes.set(o,boxOf(o));return boxes.get(o);};
+  const T=TERREIN;
+  drawCraneRings(by['tower-crane-mast']||[]);
+  let ok=0;const html=CONFIG.regels.map(r=>{
+    let pass=false,info='';
+    if(r.type==='min'){const n=r.items.reduce((s,t)=>s+(by[t]||[]).length,0);pass=n>=r.aantal;info=`${n} van ${r.aantal}`;}
+    else if(r.type==='binnen'||r.type==='buiten'){const A=by[r.a]||[],Bs=[].concat(...r.b.map(t=>by[t]||[]));
+      if(!A.length){info=nameOf(r.a)+' ontbreekt nog';}
+      else if(r.type==='binnen'){if(!Bs.length){info=r.b.map(nameOf).join(' / ')+' ontbreekt nog';}
+        else{const worst=Math.max(...A.map(a=>Math.min(...Bs.map(b=>gap(B(a),B(b))))));pass=worst<=r.afstand;info=`afstand nu ${fmt(worst)} m`;}}
+      else{if(!Bs.length){pass=true;info='geen '+r.b.map(nameOf).join('/')+' geplaatst';}
+        else{const best=Math.min(...A.map(a=>Math.min(...Bs.map(b=>gap(B(a),B(b))))));pass=best>=r.afstand;info=`kleinste afstand ${fmt(best)} m`;}}}
+    else if(r.type==='omheining'){
+      const F=[].concat(...r.items.map(t=>by[t]||[])).map(B);let n=0,cov=0;
+      const seg=[[T.x0,T.z0,T.x1,T.z0],[T.x1,T.z0,T.x1,T.z1],[T.x1,T.z1,T.x0,T.z1],[T.x0,T.z1,T.x0,T.z0]];
+      seg.forEach(([ax,az,bx,bz])=>{const L=Math.hypot(bx-ax,bz-az);for(let d=0.5;d<L;d+=1){const x=ax+(bx-ax)*d/L,z=az+(bz-az)*d/L;n++;if(F.some(b=>ptBox(x,z,b)<=(r.marge||1.5)))cov++;}});
+      const p=Math.round(cov/n*100);pass=p>=r.dekking;info=`${p}% van de terreingrens is afgezet (${F.length} delen)`;}
+    else if(r.type==='binnenTerrein'){
+      const out=world.children.filter(o=>!r.uitzonderingen.includes(o.userData.type)).filter(o=>{const b=B(o),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;
+        return cx<T.x0-1||cx>T.x1+1||cz<T.z0-1||cz>T.z1+1;});
+      pass=world.children.length>0&&out.length===0;info=out.length?`${out.length} buiten het terrein: `+[...new Set(out.map(o=>nameOf(o.userData.type)))].slice(0,3).join(', '):(world.children.length?'alles staat binnen het terrein':'nog niets geplaatst');}
+    else if(r.type==='zone'){const z=r.zone;const n=[].concat(...r.items.map(t=>by[t]||[])).filter(o=>{const b=B(o),cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;return cx>=z[0]&&cx<=z[2]&&cz>=z[1]&&cz<=z[3];}).length;
+      pass=n>=(r.aantal||1);info=n?`${n} in de juiste zone`:'nog niet in de juiste zone';}
+    else if(r.type==='vrijWoningen'){
+      const hit=world.children.filter(o=>!r.uitzonderingen.includes(o.userData.type)).filter(o=>{const b=B(o);return HOUSES.some(h=>b.max.x>h.x0+0.2&&b.min.x<h.x1-0.2&&b.max.z>h.z0+0.2&&b.min.z<h.z1-0.2);});
+      pass=hit.length===0;info=hit.length?`${hit.length} object(en) in een bouwvlak: `+[...new Set(hit.map(o=>nameOf(o.userData.type)))].slice(0,3).join(', '):'bouwvlakken zijn vrij';}
+    else if(r.type==='kraanbereik'){
+      const C=by['tower-crane-mast']||[];
+      if(!C.length){info='nog geen torenkraan geplaatst';}
+      else{const out=HOUSES.filter(h=>![[h.hx0,h.z0],[h.hx1,h.z0],[h.hx0,h.z1],[h.hx1,h.z1]].every(([x,z])=>C.some(c=>Math.hypot(x-c.position.x,z-c.position.z)<=CRANE_R)));
+        pass=!out.length;info=out.length?`woning ${out.map(h=>h.nr).join(', ')} buiten bereik (giek ± ${Math.round(CRANE_R)} m)`:`alle woningen binnen bereik (giek ± ${Math.round(CRANE_R)} m)`;}}
+    else if(r.type==='max'){const n=r.items.reduce((s,t)=>s+(by[t]||[]).length,0);pass=n<=r.aantal;info=r.aantal===0?(n?`er staan er nog ${n}`:'geen aanwezig'):`${n} (maximaal ${r.aantal})`;}
+    else if(r.type==='buitenWoningen'){const A=[].concat(...r.items.map(t=>by[t]||[]));
+      if(!A.length){info=r.items.map(nameOf).join(' / ')+' ontbreekt nog';}
+      else{let worst=Infinity;A.forEach(a=>{const b=B(a);HOUSES.forEach(h=>{const dx=Math.max(h.x0-b.max.x,b.min.x-h.x1,0),dz=Math.max(h.z0-b.max.z,b.min.z-h.z1,0);worst=Math.min(worst,Math.hypot(dx,dz));});});
+        pass=worst>=r.afstand;info=`kleinste afstand tot een woning ${fmt(worst)} m`;}}
+    if(pass)ok++;
+    RESULTS.push({tekst:r.tekst,pass,info});
+    return `<div class="rule ${pass?'ok':''}"><i>${pass?'✓':''}</i><div>${r.tekst}<small>${info}</small></div></div>`;}).join('');
+  document.getElementById('rules').innerHTML=html;
+  document.getElementById('score').textContent=ok+'/'+CONFIG.regels.length;
+  document.getElementById('done').style.display=ok===CONFIG.regels.length&&CONFIG.regels.length?'block':'none';
+  if(presenting)drawPanel();
+  return ok;
+}
+
+
+// ---------- knoppen ----------
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);}
+function modal(html,wire){const m=document.getElementById('modal');document.getElementById('modalIn').innerHTML=html;m.classList.add('show');wire&&wire(()=>m.classList.remove('show'));}
+document.getElementById('modal').addEventListener('pointerdown',e=>{if(e.target.id==='modal')e.target.classList.remove('show');});
+function askScenario(json,label){
+  modal(`<h3>${label}</h3><p>Je huidige bouwplaats wordt vervangen. Met ↶ (Ctrl+Z) kun je dit altijd terugdraaien.</p><div class="mb"><button id="mC">Annuleren</button><button id="mO" class="pri">Doorgaan</button></div>`,
+    close=>{document.getElementById('mC').onclick=close;document.getElementById('mO').onclick=()=>{close();setScenario(json(),label+' geladen');};});
+}
+document.getElementById('bEmpty').onclick=()=>askScenario(()=>'[]','Lege bouwplaats');
+document.getElementById('bFence').onclick=()=>setFence(!fencing);
+document.getElementById('bUndo').onclick=doUndo;document.getElementById('bRedo').onclick=doRedo;
+document.getElementById('bMeasure').onclick=()=>setMeasure(!measuring);
+document.getElementById('bTop').onclick=topView;
+document.getElementById('bHelp').onclick=()=>{if(!reviewMode)chooseOpdracht(false);};
+document.getElementById('bHide').onclick=()=>document.body.classList.toggle('hideui');
+function snapshot(kind,w,h){
+  w=w||1400;h=h||960;
+  const size=renderer.getSize(new THREE.Vector2()),pr=renderer.getPixelRatio();
+  const hidden=[helper,ghost,fPrev,mGroup].filter(Boolean).map(o=>[o,o.visible]);hidden.forEach(([o])=>o.visible=false);
+  renderer.setPixelRatio(1);renderer.setSize(w,h,false);
+  const fog=scene.fog;if(kind==='boven')scene.fog=null;
+  let cam;
+  if(kind==='boven'){const T=TERREIN,cx=(T.x0+T.x1)/2,cz=(T.z0+T.z1)/2-3,hw=38,hh=hw*h/w;
+    cam=new THREE.OrthographicCamera(-hw,hw,hh,-hh,1,500);cam.position.set(cx,220,cz);cam.up.set(0,0,1);cam.lookAt(cx,0,cz);}
+  else{cam=camera.clone();cam.aspect=w/h;cam.updateProjectionMatrix();}
+  renderer.render(scene,cam);const url=renderer.domElement.toDataURL('image/jpeg',0.85);scene.fog=fog;
+  renderer.setPixelRatio(pr);renderer.setSize(size.x,size.y,false);hidden.forEach(([o,v])=>o.visible=v);
+  renderer.render(scene,camera);return url;
+}
+function download(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);}
+const slug=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').toLowerCase()||'student';
+document.getElementById('bExport').onclick=()=>{
+  if(presenting){toast('Inleveren kan buiten VR');return;}
+  const st=studentInfo(),ok=evaluate(),tot=CONFIG.regels.length,ant=lsGet(KEY+'-toelichting',{})||{};
+  const vragen=OPD.vragen||[];
+  modal(`<h3>Inleveren · ${esc(OPD.titel)}</h3>
+    <p>Je bouwplaats voldoet aan <b>${ok} van de ${tot}</b> eisen${ok<tot?'. Je kunt toch inleveren, maar kijk nog even naar de open punten in de checklist':''}.</p>
+    <label>Naam</label><input id="iNaam" value="${esc(st.naam||document.getElementById('student').value)}">
+    <label>Klas / groep</label><input id="iKlas" value="${esc(st.klas||'')}">
+    ${vragen.map((v,k)=>`<label>${esc(v)}</label><textarea class="q" id="iV${k}">${esc(ant[k]||'')}</textarea>`).join('')}
+    <p style="margin-top:12px">Je krijgt een bestand <b>.json</b> met je bouwplaats, de checklist, je toelichting en twee afbeeldingen. Lever dat bestand in via de leeromgeving (Brightspace).</p>
+    <div class="mb"><button id="mC">Annuleren</button><button id="mJ">Alleen afbeelding</button><button id="mO" class="pri">Download inlevering</button></div>`,
+  close=>{
+    const save=()=>{const a={};vragen.forEach((v,k)=>a[k]=document.getElementById('iV'+k).value);lsSet(KEY+'-toelichting',a);
+      const naam=document.getElementById('iNaam').value.trim(),klas=document.getElementById('iKlas').value.trim();saveStudent({naam,klas});document.getElementById('student').value=naam;return{naam,klas,a};};
+    vragen.forEach((v,k)=>document.getElementById('iV'+k).oninput=save);
+    document.getElementById('mC').onclick=()=>{save();close();};
+    document.getElementById('mJ').onclick=()=>{const {naam}=save();fetch(snapshot('boven',2000,1370)).then(r=>r.blob()).then(b=>download(`bouwplaats_${OPD.id}_${slug(naam)}_bovenaanzicht.jpg`,b));};
+    document.getElementById('mO').onclick=()=>{
+      const {naam,klas,a}=save();if(!naam){toast('Vul eerst je naam in');document.getElementById('iNaam').focus();return;}
+      evaluate();
+      const data={app:'bouwplaats-martinitoren',versie:2,opdracht:{id:OPD.id,titel:OPD.titel},student:{naam,klas},datum:new Date().toISOString(),
+        score:{behaald:RESULTS.filter(r=>r.pass).length,totaal:RESULTS.length},regels:RESULTS,
+        toelichting:vragen.map((v,k)=>({vraag:v,antwoord:a[k]||''})),objecten:JSON.parse(cur),
+        afbeeldingen:{boven:snapshot('boven'),perspectief:snapshot('perspectief')}};
+      download(`bouwplaats_${OPD.id}_${slug(naam)}.json`,new Blob([JSON.stringify(data)],{type:'application/json'}));
+      close();toast('Inlevering gedownload – lever het bestand in via Brightspace');
+    };
+  });
+};
+function readSubmissionText(txt){const d=JSON.parse(txt);const objs=Array.isArray(d)?d:d.objecten;if(!Array.isArray(objs))throw 0;return d;}
+document.getElementById('bImport').onclick=()=>{
+  modal(`<h3>Bouwplaats openen</h3><p>Kies een ingeleverd <b>.json</b>-bestand (of plak de inhoud hieronder).</p>
+    <input type="file" id="mF" accept=".json,application/json"><textarea id="mT" placeholder='{"objecten":[...]}' style="height:90px;margin-top:8px"></textarea>
+    <div class="mb"><button id="mC">Annuleren</button><button id="mV">Bekijken (niet opslaan)</button><button id="mO" class="pri">Gebruiken als mijn werk</button></div>`,
+    close=>{
+      document.getElementById('mF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>document.getElementById('mT').value=t);};
+      document.getElementById('mC').onclick=close;
+      const go=rv=>{try{const d=readSubmissionText(document.getElementById('mT').value);close();openSubmission(d,rv);toast(rv?'Bouwplaats geopend om te bekijken':'Bouwplaats geladen');}catch(e){toast('Dit is geen geldig bouwplaats-bestand');}};
+      document.getElementById('mV').onclick=()=>go(true);document.getElementById('mO').onclick=()=>go(false);
+    });
+};
+
+// ---------- VR (WebXR) ----------
+const V3=THREE.Vector3;
+let presenting=false,vrMode='maquette',mScale=1/50,vrMsg='',vrMsgT=null;
+const SITE={cx:0,cz:8,minX:-45,maxX:45,minZ:-32,maxZ:48};
+const TABLE_Y=0.82,TABLE_Z=-0.95;
+const table=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({color:'#8b6b4a',roughness:0.8}));
+table.visible=false;table.receiveShadow=true;scene.add(table);
+const clipPlanes=[new THREE.Plane(new V3(1,0,0),0),new THREE.Plane(new V3(-1,0,0),0),new THREE.Plane(new V3(0,0,1),0),new THREE.Plane(new V3(0,0,-1),0)];
+renderer.localClippingEnabled=true;
+let clipOn=false;
+function setClip(on){if(on===clipOn)return;clipOn=on;terrainMats.forEach(m=>{m.clippingPlanes=on?clipPlanes:null;m.needsUpdate=true;});}
+function applyStage(){
+  const maq=presenting&&vrMode==='maquette',s=maq?mScale:1;
+  if(maq){
+    stage.scale.setScalar(s);stage.rotation.y=Math.PI;stage.position.set(SITE.cx*s,TABLE_Y,TABLE_Z+SITE.cz*s);
+    const hx=(SITE.maxX-SITE.minX)/2*s,hz=(SITE.maxZ-SITE.minZ)/2*s,x0=-hx,x1=hx,z0=TABLE_Z-hz,z1=TABLE_Z+hz;
+    clipPlanes[0].set(new V3(1,0,0),-x0);clipPlanes[1].set(new V3(-1,0,0),x1);
+    clipPlanes[2].set(new V3(0,0,1),-z0);clipPlanes[3].set(new V3(0,0,-1),z1);
+    table.scale.set(x1-x0+0.04,0.05,z1-z0+0.04);table.position.set((x0+x1)/2,TABLE_Y-0.045,(z0+z1)/2);table.visible=true;setClip(true);
+    sun.target.position.set(0,TABLE_Y,TABLE_Z);sun.position.set(0.8,TABLE_Y+1.6,TABLE_Z+0.5);
+    Object.assign(sun.shadow.camera,{left:-1.4,right:1.4,top:1.4,bottom:-1.4,near:0.05,far:5});
+    sun.shadow.bias=-0.0002;sun.shadow.normalBias=0.0008;
+  }else{
+    stage.scale.setScalar(1);stage.rotation.y=0;stage.position.set(0,0,0);table.visible=false;setClip(false);
+    sun.target.position.set(0,0,9);sun.position.set(40,80,-35);
+    Object.assign(sun.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:260});
+    sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.04;
+  }
+  sun.shadow.camera.updateProjectionMatrix();stage.updateMatrixWorld(true);
+  ctrls.forEach(c=>{if(c.userData.grab){c.userData.grab=null;}});
+}
+function placeDolly(){dolly.position.set(0,0,0);dolly.rotation.set(0,0,0);if(presenting&&vrMode==='life'){dolly.position.set(0,0,-10);dolly.rotation.y=Math.PI;}}
+
+// --- menupaneel aan de linkerhand ---
+const PW=1024,PH=1220;
+const pc=document.createElement('canvas');pc.width=PW;pc.height=PH;const px=pc.getContext('2d');
+const ptex=new THREE.CanvasTexture(pc);ptex.encoding=THREE.sRGBEncoding;
+const panel=new THREE.Mesh(new THREE.PlaneGeometry(0.28,0.28*PH/PW),new THREE.MeshBasicMaterial({map:ptex,transparent:true,side:THREE.DoubleSide}));
+panel.renderOrder=9;
+let pages=[],page=0;const thumbImgs={};
+function buildPages(){
+  pages=[];const types=Object.keys(PROTO).filter(t=>!CONFIG.verbergen.includes(t));
+  const cats=CATS.concat([...new Set(types.map(t=>(NAMES[t]||[0,'Overig'])[1]))].filter(c=>!CATS.includes(c)));
+  cats.forEach(cat=>{const ts=types.filter(t=>(NAMES[t]||[0,'Overig'])[1]===cat).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+    for(let i=0;i<ts.length;i+=12)pages.push({cat,items:ts.slice(i,i+12),part:ts.length>12?(i/12+1)+'/'+Math.ceil(ts.length/12):''});});
+  types.forEach(t=>{if(!thumbImgs[t]&&THUMBS[t]){const im=new Image();im.onload=()=>{if(presenting)drawPanel();};im.src=THUMBS[t];thumbImgs[t]=im;}});
+  page=Math.min(page,pages.length-1);
+}
+function rr(x,y,w,h,r,fill){px.beginPath();px.moveTo(x+r,y);px.arcTo(x+w,y,x+w,y+h,r);px.arcTo(x+w,y+h,x,y+h,r);px.arcTo(x,y+h,x,y,r);px.arcTo(x,y,x+w,y,r);px.fillStyle=fill;px.fill();}
+function drawPanel(){
+  if(!pages.length)return;const P=pages[page];
+  px.clearRect(0,0,PW,PH);rr(0,0,PW,PH,40,'rgba(29,31,34,0.96)');
+  rr(16,16,130,90,22,'#2b2e33');rr(PW-146,16,130,90,22,'#2b2e33');
+  px.fillStyle='#f2b705';px.font='700 70px Barlow, sans-serif';px.textAlign='center';px.textBaseline='middle';
+  px.fillText('‹',81,58);px.fillText('›',PW-81,58);
+  px.fillStyle='#fff';px.font='700 46px Barlow, sans-serif';px.fillText(P.cat+(P.part?' '+P.part:''),PW/2,50);
+  px.fillStyle='#9aa0a7';px.font='500 26px Barlow, sans-serif';px.fillText('pagina '+(page+1)+' van '+pages.length,PW/2,92);
+  P.items.forEach((t,i)=>{const cx=(i%4)*256,cy=120+Math.floor(i/4)*280;
+    rr(cx+10,cy+8,236,264,22,placingType===t?'#f2b705':'#f4f2ee');
+    const im=thumbImgs[t];if(im&&im.complete)px.drawImage(im,cx+20,cy+18,216,162);
+    px.fillStyle='#1d1f22';px.font='600 30px Barlow, sans-serif';px.textAlign='center';
+    const n=nameOf(t);px.fillText(n.length>15?n.slice(0,14)+'…':n,cx+128,cy+222);});
+  px.textAlign='left';px.fillStyle='#f2b705';px.font='700 34px Barlow, sans-serif';
+  px.fillText('Checklist '+document.getElementById('score').textContent+(sel?'   ·   '+nameOf(sel.userData.type):''),28,995);
+  px.fillStyle='#c9ccd1';px.font='500 28px Barlow, sans-serif';
+  px.fillText(vrMsg||(vrMode==='maquette'?'Maquette 1:'+Math.round(1/mScale)+'  ·  X = ware grootte  ·  Y = menu':'Ware grootte  ·  X = maquette  ·  links trigger = teleport'),28,1040);
+  ['⟲ 90°','⟳ 90°','Dupliceer','Verwijder'].forEach((l,i)=>{rr(i*256+10,1070,236,130,22,i===3?'#c4462f':'#3a3e44');
+    px.fillStyle='#fff';px.font='700 40px Barlow, sans-serif';px.textAlign='center';px.fillText(l,i*256+128,1137);});
+  ptex.needsUpdate=true;
+}
+function say(m){vrMsg=m;drawPanel();clearTimeout(vrMsgT);vrMsgT=setTimeout(()=>{vrMsg='';if(presenting)drawPanel();},2500);}
+function panelClick(uv){
+  const x=uv.x*PW,y=(1-uv.y)*PH;
+  if(y<115){if(x<160)page=(page-1+pages.length)%pages.length;else if(x>PW-160)page=(page+1)%pages.length;drawPanel();return;}
+  if(y>=120&&y<960){const i=Math.floor(x/256)+4*Math.floor((y-120)/280);const t=pages[page].items[i];
+    if(t){if(placingType===t)cancelPlacing();else{select(null);startPlacing(t);say('Richt rechts op de grond en druk op trigger om '+nameOf(t)+' te plaatsen');}}drawPanel();return;}
+  if(y>=1065){const i=Math.floor(x/256);
+    if(!sel){say('Selecteer eerst een object (rechts: trigger)');return;}
+    if(i===0)rotSel(90);else if(i===1)rotSel(-90);else if(i===2)dupSel();else if(i===3)delSel();drawPanel();}
+}
+
+// --- controllers ---
+const ctrls=[],vrRay=new THREE.Raycaster(),tmpM=new THREE.Matrix4();
+const cursorMat=new THREE.MeshBasicMaterial({color:0xf2b705,depthTest:false,transparent:true,opacity:0.9,side:THREE.DoubleSide});
+function attachPanel(c){c.add(panel);panel.position.set(0,0.11,-0.08);panel.rotation.set(-0.75,0,0);}
+for(let i=0;i<2;i++){
+  const c=renderer.xr.getController(i);dolly.add(c);
+  const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new V3(0,0,0),new V3(0,0,-1)]),new THREE.LineBasicMaterial({color:0xf2b705}));c.add(line);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.025,0.11),new THREE.MeshStandardMaterial({color:'#2b2e33'}));body.position.z=0.04;c.add(body);
+  const cur=new THREE.Mesh(new THREE.RingGeometry(0.6,1,28),cursorMat);cur.rotation.x=-Math.PI/2;cur.renderOrder=8;cur.visible=false;scene.add(cur);
+  c.userData={line,cur,hand:'',src:null,grab:null,grabKind:'',off:new V3(),prev:[],flick:0,hit:null,panelUV:null};
+  c.addEventListener('connected',e=>{c.userData.src=e.data;c.userData.hand=e.data.handedness;if(e.data.handedness==='left')attachPanel(c);});
+  c.addEventListener('disconnected',()=>{c.userData.src=null;c.userData.cur.visible=false;});
+  c.addEventListener('selectstart',()=>vrSelectStart(c));
+  c.addEventListener('selectend',()=>{if(c.userData.grabKind==='trigger')release(c);});
+  c.addEventListener('squeezestart',()=>vrSqueeze(c));
+  c.addEventListener('squeezeend',()=>{if(c.userData.grabKind==='grip')release(c);});
+  ctrls.push(c);
+}
+function ctrlRay(c){tmpM.identity().extractRotation(c.matrixWorld);return{o:new V3().setFromMatrixPosition(c.matrixWorld),d:new V3(0,0,-1).applyMatrix4(tmpM).normalize()};}
+function localGround(o,d){const lo=stage.worldToLocal(o.clone());const ld=stage.worldToLocal(o.clone().add(d)).sub(lo).normalize();
+  if(Math.abs(ld.y)<1e-4)return null;const t=-lo.y/ld.y;if(t<=0)return null;return lo.add(ld.multiplyScalar(t));}
+function pickRay(o,d){vrRay.set(o,d);const h=vrRay.intersectObjects(world.children,true);
+  for(const i of h){let x=i.object;while(x&&!x.userData.placed)x=x.parent;if(x)return x;}return null;}
+function haptic(c,s=0.5){try{const a=c.userData.src&&c.userData.src.gamepad&&c.userData.src.gamepad.hapticActuators&&c.userData.src.gamepad.hapticActuators[0];if(a&&a.pulse)a.pulse(s,40);}catch(e){}}
+function release(c){const u=c.userData;if(!u.grab)return;u.grab=null;u.grabKind='';commit();renderProp();haptic(c,0.3);}
+function vrSelectStart(c){
+  const u=c.userData;
+  if(u.panelUV){panelClick(u.panelUV);haptic(c,0.3);return;}
+  if(placingType&&u.hand!=='left'){if(ghost&&ghost.visible){commitPlace(false);haptic(c);drawPanel();}return;}
+  const {o,d}=ctrlRay(c);const obj=pickRay(o,d);
+  if(obj){const g=u.hit||localGround(o,d);select(obj);u.grab=obj;u.grabKind='trigger';
+    if(g)u.off.set(obj.position.x-g.x,0,obj.position.z-g.z);else u.off.set(0,0,0);haptic(c);drawPanel();return;}
+  if(u.hand==='left'&&vrMode==='life'&&u.hit){const w=stage.localToWorld(u.hit.clone());const head=new V3().setFromMatrixPosition(camera.matrixWorld);
+    dolly.position.x+=w.x-head.x;dolly.position.z+=w.z-head.z;haptic(c,0.3);return;}
+  select(null);drawPanel();
+}
+function vrSqueeze(c){
+  const u=c.userData;if(u.grab||u.panelUV)return;const {o,d}=ctrlRay(c);const src=pickRay(o,d)||sel;
+  if(!src){say('Richt op een object en knijp (grip) om te dupliceren');return;}
+  const n=make(src.userData.type);n.rotation.y=src.rotation.y;world.add(n);
+  const g=u.hit||localGround(o,d);if(g)placeAt(n,g.x,g.z);else placeAt(n,src.position.x+2,src.position.z+2);
+  u.grab=n;u.grabKind='grip';u.off.set(0,0,0);select(n);haptic(c);say('Kopie van '+nameOf(src.userData.type)+' – laat grip los om neer te zetten');
+}
+function rotObj(o,deg,c){o.rotation.y+=THREE.MathUtils.degToRad(deg);if(!c||!c.userData.grab)commit();renderProp();if(c)haptic(c,0.2);}
+function snapTurn(deg){const a=THREE.MathUtils.degToRad(deg);const head=new V3().setFromMatrixPosition(camera.matrixWorld);
+  dolly.position.sub(head).applyAxisAngle(new V3(0,1,0),a).add(head);dolly.rotation.y+=a;}
+function pollButtons(c){
+  const u=c.userData,gp=u.src&&u.src.gamepad;if(!gp)return;
+  const edge=i=>{const p=!!(gp.buttons[i]&&gp.buttons[i].pressed),w=!!u.prev[i];u.prev[i]=p;return p&&!w;};
+  const ax=gp.axes[2]||0,ay=gp.axes[3]||0;
+  let f=0;if(Math.abs(ax)>0.7)f=Math.sign(ax);else if(Math.abs(ay)>0.7)f=2*Math.sign(ay);
+  const fe=f!==u.flick?f:0;u.flick=f;
+  const b4=edge(4),b5=edge(5);
+  if(u.hand==='left'){
+    if(b4){vrMode=vrMode==='maquette'?'life':'maquette';applyStage();placeDolly();say(vrMode==='maquette'?'Maquette-modus':'Ware grootte – teleporteer met linker trigger');}
+    if(b5){panel.visible=!panel.visible;}
+  }else{
+    const tgt=u.grab||sel;
+    if(b4&&tgt)rotObj(tgt,-90,u.grab?c:null);
+    if(b5&&sel&&!u.grab){delSel();haptic(c);drawPanel();}
+  }
+  if(u.grab){if(Math.abs(fe)===1)rotObj(u.grab,-15*fe,c);}
+  else if(Math.abs(fe)===1)snapTurn(-30*fe);
+  else if(Math.abs(fe)===2&&u.hand==='left'&&vrMode==='maquette'){mScale=THREE.MathUtils.clamp(mScale*(fe<0?1.25:0.8),1/150,1/15);applyStage();say('Maquette 1:'+Math.round(1/mScale));}
+}
+function vrUpdate(){
+  stage.updateMatrixWorld();const maq=vrMode==='maquette';
+  ctrls.forEach(c=>{
+    const u=c.userData;if(!u.src){u.cur.visible=false;return;}
+    const {o,d}=ctrlRay(c);let len=maq?1.2:30;u.panelUV=null;u.hit=null;
+    if(panel.visible&&panel.parent&&panel.parent!==c){vrRay.set(o,d);const h=vrRay.intersectObject(panel);if(h.length){u.panelUV=h[0].uv;len=h[0].distance;}}
+    if(!u.panelUV){const g=localGround(o,d);if(g){const w=stage.localToWorld(g.clone());const dist=w.distanceTo(o);
+      if(dist<(maq?4:90)){u.hit=g;len=dist;u.cur.position.copy(w);u.cur.position.y+=maq?0.002:0.05;u.cur.scale.setScalar(maq?0.012:0.35);}}}
+    u.cur.visible=!!u.hit;u.line.scale.z=len;
+    if(u.grab&&u.hit)placeAt(u.grab,u.hit.x+u.off.x,u.hit.z+u.off.z);
+    if(placingType&&ghost&&u.hand!=='left'&&u.hit){placeAt(ghost,u.hit.x,u.hit.z);ghost.visible=true;}
+    pollButtons(c);
+  });
+}
+
+// --- sessie starten / stoppen ---
+const savedCam={};
+function vrInfo(extra){
+  modal(`<h3>VR-bril</h3><p>${extra}</p><p><b>Zo werkt het:</b> open deze pagina in de browser van de VR-bril (bijvoorbeeld de Meta Quest Browser) en tik op <b>🥽 VR</b>.</p>
+  <p>Werkt de knop daar niet? Dan blokkeert de omgeving waarin de pagina draait VR. Zet in dat geval de losse webversie (zip) op een eigen https-webadres, zoals GitHub Pages of de webruimte van school.</p>
+  <div class="mb"><button id="mC" class="pri">Oké</button></div>`,close=>{document.getElementById('mC').onclick=close;});
+}
+function enterVR(){
+  if(!navigator.xr||!navigator.xr.requestSession){vrInfo('Deze browser ondersteunt geen WebXR.');return;}
+  navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(async s=>{
+    savedCam.p=camera.position.clone();savedCam.q=camera.quaternion.clone();savedCam.t=controls.target.clone();
+    renderer.xr.setReferenceSpaceType('local-floor');
+    await renderer.xr.setSession(s);
+    try{renderer.xr.setFoveation&&renderer.xr.setFoveation(1);}catch(e){}
+    presenting=true;controls.enabled=false;cancelPlacing();select(null);if(measuring)setMeasure(false);vrMode='maquette';
+    sun.shadow.mapSize.set(2048,2048);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+    applyStage();placeDolly();buildPages();drawPanel();
+    s.addEventListener('end',()=>{
+      presenting=false;ctrls.forEach(c=>{c.userData.grab=null;c.userData.cur.visible=false;});cancelPlacing();
+      applyStage();placeDolly();
+      sun.shadow.mapSize.set(4096,4096);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}
+      camera.position.copy(savedCam.p);camera.quaternion.copy(savedCam.q);controls.target.copy(savedCam.t);controls.enabled=true;
+      camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+    });
+  }).catch(e=>vrInfo('VR kon niet starten: '+(e&&e.message?e.message:e)+'.'));
+}
+document.getElementById('bVR').onclick=enterVR;
+
+// ---------- loop ----------
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function loop(now){
+  if(tw&&!presenting){const k=Math.min(1,(now-tw.s)/900),e=ease(k);camera.position.lerpVectors(tw.p0,tw.p1,e);controls.target.lerpVectors(tw.t0,tw.t1,e);if(k>=1)tw=null;}
+  if(helper&&sel)helper.update();
+  if(presenting)vrUpdate();else controls.update();
+  renderer.render(scene,camera);}
+renderer.setAnimationLoop(loop);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+})();
+</script>
+</body>
+</html>

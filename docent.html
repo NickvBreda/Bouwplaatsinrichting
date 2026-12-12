@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docentenoverzicht – Bouwplaats Martinitorenstraat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231d1f22%22/%3E%3Cpath d=%22M0 24 24 0h8L0 32zM8 32 32 8v8L16 32z%22 fill=%22%23f2b705%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1f22;--ink2:#2b2e33;--muted:#7b8088;--line:#e3e1dc;--paper:#fbfaf7;--yellow:#f2b705;--ok:#2f8f5b;--bad:#c4462f;}
+*{box-sizing:border-box}
+body{margin:0;font-family:Barlow,system-ui,sans-serif;color:var(--ink);background:#f1efea}
+button,select,input,textarea{font:inherit}
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 18px;position:sticky;top:0;z-index:5}
+.stripe{width:30px;height:30px;border-radius:6px;background:repeating-linear-gradient(-45deg,var(--yellow) 0 6px,#1d1f22 6px 12px);border:2px solid var(--yellow)}
+.top b{font-family:'Barlow Condensed';font-size:21px;letter-spacing:.02em}
+.top small{display:block;color:#a9aeb5;font-size:12px}
+.grow{flex:1}
+.btn{background:var(--ink2);color:#fff;border:1px solid #3a3e44;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:#5a5f66}.btn.pri{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.tabs{display:flex;gap:6px;padding:14px 18px 0}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:9px 9px 0 0;padding:8px 14px;font-weight:600;cursor:pointer;border-bottom:none}
+.tabs button.on{background:var(--paper);box-shadow:0 -2px 0 var(--yellow) inset}
+main{padding:0 18px 30px}
+.pane{background:var(--paper);border:1px solid var(--line);border-radius:0 12px 12px 12px;padding:16px}
+.drop{border:2px dashed #cfc9bd;border-radius:12px;padding:18px;text-align:center;color:#5b6067;background:#fff;margin-bottom:14px}
+.drop.over{border-color:var(--yellow);background:#fffbea}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-family:'Barlow Condensed';font-size:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:#faf9f6}
+tr.row{cursor:pointer}tr.row:hover td{background:#fffbea}tr.row.sel td{background:#fff4c7}
+.pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12.5px;font-weight:700}
+.p-ok{background:#e3f3e9;color:#1f6a40}.p-mid{background:#fff1c9;color:#7a5a00}.p-bad{background:#fbe3de;color:#9c2f1c}.p-grey{background:#eceae5;color:#6b6f76}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-family:'Barlow Condensed';font-size:19px;letter-spacing:.02em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.imgs img{width:100%;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;background:#eef1f3}
+.rule{display:flex;gap:8px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--line)}.rule:last-child{border:0}
+.rule i{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #c9cdd2;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;margin-top:1px}
+.rule.ok i{background:var(--ok);border-color:var(--ok);color:#fff}.rule small{display:block;color:var(--muted);font-size:12px}
+.qa{margin:0 0 10px}.qa b{display:block;font-size:13.5px}.qa p{margin:3px 0 0;font-size:14px;white-space:pre-wrap;background:#faf9f6;border-radius:8px;padding:7px 9px}
+.rub{margin-bottom:12px}.rub b{font-size:14px}
+.lv{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:5px}
+.lv label{border:1px solid var(--line);border-radius:8px;padding:6px 7px;font-size:12px;line-height:1.25;cursor:pointer;background:#fff}
+.lv input{display:none}.lv label span{display:block;font-weight:700;font-size:13px;margin-bottom:2px}
+.lv input:checked+span{color:#7a5a00}.lv label:has(input:checked){border-color:var(--yellow);background:#fff6d4}
+textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px;min-height:90px;font-size:14px}
+.row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cijfer{font-size:26px;font-weight:700;font-family:'Barlow Condensed'}
+.cijfer input{width:80px;font-size:22px;font-weight:700;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.muted{color:var(--muted);font-size:13px}
+.objs{display:flex;flex-wrap:wrap;gap:5px}.objs span{background:#f1efea;border-radius:6px;padding:2px 7px;font-size:12.5px}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;place-items:center;z-index:20;cursor:zoom-out}.zoom img{max-width:94vw;max-height:94vh;border-radius:8px}
+.op h2{font-family:'Barlow Condensed';margin:18px 0 6px}.op ol{margin:6px 0 0 18px;padding:0}.op li{margin:3px 0;font-size:14.5px}
+.empty{padding:30px;text-align:center;color:var(--muted)}
+@media print{.top,.tabs,.drop,.noprint{display:none}.pane{border:0}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="stripe"></div>
+  <div><b>Docentenoverzicht</b><small id="sub">Bouwplaats Martinitorenstraat 2–18 · Tilburg</small></div>
+  <div class="grow"></div>
+  <a class="btn" href="index.html" target="_blank">Oefening openen ↗</a>
+  <button class="btn" id="bCsv">Cijferlijst (CSV)</button>
+  <button class="btn pri" id="bAdd">+ Inleveringen</button>
+  <input type="file" id="fIn" accept=".json,application/json" multiple hidden>
+</div>
+<div class="tabs"><button class="on" data-tab="inl">Inleveringen</button><button data-tab="opd">Opdrachten &amp; eisen</button></div>
+<main>
+  <section class="pane" id="tab-inl">
+    <div class="drop" id="drop">Sleep de ingeleverde <b>.json</b>-bestanden van studenten hierheen (meerdere tegelijk), of klik op <b>+ Inleveringen</b>.<br>
+      <span class="muted">De bestanden blijven op deze computer; er wordt niets geüpload. Je beoordelingen worden in deze browser bewaard.</span></div>
+    <div class="row2 noprint" style="margin:0 0 10px"><label class="muted">Opdracht</label><select id="fOpd" class="light" style="border-radius:8px;padding:6px 8px"></select>
+      <input id="fZoek" class="light" placeholder="Zoek student of klas" style="border-radius:8px;padding:6px 9px;min-width:220px"></div>
+    <div id="list"></div>
+    <div id="detail"></div>
+  </section>
+  <section class="pane op" id="tab-opd" style="display:none"></section>
+</main>
+<div class="zoom" id="zoom"><img alt=""></div>
+
+<script src="opdrachten.js"></script>
+<script src="namen.js"></script>
+<script>
+(function(){
+const BP=window.BOUWPLAATS,RUB=BP.rubric||[],PFX='bouwplaats-martinitoren-';
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SUBS=[];let selId=null;
+const idOf=d=>[d.student&&d.student.naam,d.student&&d.student.klas,d.opdracht&&d.opdracht.id,d.datum].join('|');
+const BKEY=PFX+'beoordelingen';
+function getB(){try{return JSON.parse(localStorage.getItem(BKEY)||'{}');}catch(e){return{};}}
+function setB(id,v){const all=getB();all[id]=Object.assign(all[id]||{},v);try{localStorage.setItem(BKEY,JSON.stringify(all));}catch(e){alertBox('Kon beoordeling niet bewaren in deze browser.');}}
+function alertBox(t){const d=document.getElementById('detail');d.insertAdjacentHTML('afterbegin',`<div class="card" style="border-color:var(--bad);margin-top:12px">${esc(t)}</div>`);}
+const opdTitel=id=>(BP.opdrachten.find(o=>o.id===id)||{}).titel||id;
+const datum=s=>{try{return new Date(s).toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return s;}};
+function rubTotaal(b){if(!b||!b.rubric)return null;const v=RUB.map(r=>b.rubric[r.id]).filter(x=>x);return v.length===RUB.length?v.reduce((a,c)=>a+c,0):null;}
+function voorstel(d,b){const rt=rubTotaal(b);if(rt==null)return null;const auto=d.score.totaal?d.score.behaald/d.score.totaal:0;const rub=(rt-RUB.length)/(RUB.length*3);
+  return Math.round((1+9*(0.4*auto+0.6*rub))*10)/10;}
+const fmtC=c=>c==null||c===''?'':String(c).replace('.',',');
+
+// ---------- inlezen ----------
+function addFiles(files){
+  const ps=[...files].map(f=>f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.objecten)||!d.opdracht)throw 0;
+      d._file=f.name;d._id=idOf(d);const k=SUBS.findIndex(x=>x._id===d._id);if(k>=0)SUBS[k]=d;else SUBS.push(d);return null;}catch(e){return f.name;}}));
+  Promise.all(ps).then(bad=>{bad=bad.filter(Boolean);renderList();if(bad.length)alertBox('Niet herkend als inlevering: '+bad.join(', '));});
+}
+const drop=document.getElementById('drop');
+['dragenter','dragover'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over');}));
+['dragleave','drop'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();if(e==='drop'||ev.target===document.documentElement)drop.classList.remove('over');}));
+document.addEventListener('drop',ev=>{if(ev.dataTransfer&&ev.dataTransfer.files.length)addFiles(ev.dataTransfer.files);});
+document.getElementById('bAdd').onclick=()=>document.getElementById('fIn').click();
+drop.onclick=()=>document.getElementById('fIn').click();
+document.getElementById('fIn').onchange=e=>{addFiles(e.target.files);e.target.value='';};
+
+// ---------- lijst ----------
+const fOpd=document.getElementById('fOpd');
+fOpd.innerHTML='<option value="">Alle opdrachten</option>'+BP.opdrachten.map(o=>`<option value="${o.id}">${esc(o.titel)}</option>`).join('');
+fOpd.onchange=renderList;document.getElementById('fZoek').oninput=renderList;
+function zichtbaar(){const o=fOpd.value,q=document.getElementById('fZoek').value.toLowerCase();
+  return SUBS.filter(d=>(!o||d.opdracht.id===o)&&(!q||((d.student.naam||'')+' '+(d.student.klas||'')).toLowerCase().includes(q)))
+    .sort((a,b)=>(a.student.klas||'').localeCompare(b.student.klas||'')||(a.student.naam||'').localeCompare(b.student.naam||''));}
+function pillScore(d){const p=d.score.totaal?d.score.behaald/d.score.totaal:0;return `<span class="pill ${p>=1?'p-ok':p>=.6?'p-mid':'p-bad'}">${d.score.behaald}/${d.score.totaal}</span>`;}
+function renderList(){
+  const L=document.getElementById('list'),B=getB(),rows=zichtbaar();
+  if(!SUBS.length){L.innerHTML='<div class="empty">Nog geen inleveringen geladen.</div>';document.getElementById('detail').innerHTML='';return;}
+  L.innerHTML=`<table><thead><tr><th>Student</th><th>Klas</th><th>Opdracht</th><th>Ingeleverd</th><th>Checklist</th><th>Rubric</th><th>Cijfer</th><th>Status</th></tr></thead><tbody>`+
+    rows.map(d=>{const b=B[d._id]||{},rt=rubTotaal(b),c=b.cijfer!=null&&b.cijfer!==''?b.cijfer:voorstel(d,b);
+      return `<tr class="row ${d._id===selId?'sel':''}" data-id="${esc(d._id)}"><td><b>${esc(d.student.naam)}</b></td><td>${esc(d.student.klas)}</td><td>${esc(opdTitel(d.opdracht.id))}</td><td>${datum(d.datum)}</td>
+      <td>${pillScore(d)}</td><td>${rt==null?'<span class="pill p-grey">–</span>':`<span class="pill p-mid">${rt}/${RUB.length*4}</span>`}</td><td>${fmtC(c)}</td>
+      <td>${b.klaar?'<span class="pill p-ok">beoordeeld</span>':'<span class="pill p-grey">open</span>'}</td></tr>`;}).join('')+'</tbody></table>'+
+    `<p class="muted">${rows.length} van ${SUBS.length} inleveringen · cijfervoorstel = 40% checklist + 60% rubric (je kunt het cijfer zelf aanpassen)</p>`;
+  L.querySelectorAll('tr.row').forEach(tr=>tr.onclick=()=>{selId=tr.dataset.id;renderList();renderDetail();document.getElementById('detail').scrollIntoView({behavior:'smooth'});});
+}
+
+// ---------- detail ----------
+function renderDetail(){
+  const d=SUBS.find(x=>x._id===selId),el=document.getElementById('detail');if(!d){el.innerHTML='';return;}
+  const b=getB()[d._id]||{},cnt={};d.objecten.forEach(o=>cnt[o.t]=(cnt[o.t]||0)+1);
+  el.innerHTML=`<div class="grid">
+   <div>
+    <div class="card"><h3>${esc(d.student.naam)} <span class="muted">${esc(d.student.klas)} · ${esc(opdTitel(d.opdracht.id))} · ${datum(d.datum)}</span></h3>
+      <div class="imgs">${d.afbeeldingen&&d.afbeeldingen.boven?`<img src="${d.afbeeldingen.boven}" alt="Bovenaanzicht">`:''}${d.afbeeldingen&&d.afbeeldingen.perspectief?`<img src="${d.afbeeldingen.perspectief}" alt="Perspectief">`:''}</div>
+      <div class="row2"><button class="btn" id="b3d">Bekijk in 3D ↗</button><span class="muted">Opent de bouwplaats van de student in de oefening (alleen bekijken).</span></div></div>
+    <div class="card" style="margin-top:14px"><h3>Automatische checklist ${pillScore(d)}</h3>
+      ${(d.regels||[]).map(r=>`<div class="rule ${r.pass?'ok':''}"><i>${r.pass?'✓':''}</i><div>${esc(r.tekst)}<small>${esc(r.info)}</small></div></div>`).join('')}</div>
+    <div class="card" style="margin-top:14px"><h3>Toelichting van de student</h3>
+      ${(d.toelichting||[]).map(q=>`<div class="qa"><b>${esc(q.vraag)}</b><p>${esc(q.antwoord)||'<i class="muted">geen antwoord</i>'}</p></div>`).join('')||'<p class="muted">Geen toelichting.</p>'}</div>
+    <div class="card" style="margin-top:14px"><h3>Geplaatste objecten <span class="muted">${d.objecten.length}</span></h3>
+      <div class="objs">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<span>${n}× ${esc(nameOf(t))}</span>`).join('')}</div></div>
+   </div>
+   <div>
+    <div class="card"><h3>Beoordeling</h3>
+      ${RUB.map(r=>`<div class="rub"><b>${esc(r.naam)}</b><div class="lv">${r.niveaus.map((t,k)=>`<label><input type="radio" name="r_${r.id}" value="${k+1}" ${b.rubric&&b.rubric[r.id]===k+1?'checked':''}><span>${k+1}</span>${esc(t)}</label>`).join('')}</div></div>`).join('')}
+      <b>Feedback voor de student</b>
+      <textarea id="fb" placeholder="Wat ging goed, wat kan beter?">${esc(b.feedback||'')}</textarea>
+      <div class="row2"><span class="cijfer">Cijfer <input id="cf" inputmode="decimal" value="${fmtC(b.cijfer!=null&&b.cijfer!==''?b.cijfer:'')}" placeholder="${fmtC(voorstel(d,b))}"></span>
+        <span class="muted" id="vs">${voorstel(d,b)==null?'Vul de rubric in voor een cijfervoorstel.':'Voorstel: '+fmtC(voorstel(d,b))}</span></div>
+      <div class="row2"><label><input type="checkbox" id="kl" ${b.klaar?'checked':''}> Beoordeling klaar</label>
+        <button class="btn light" id="bCopy">Feedback kopiëren</button><button class="btn light" id="bPrint">Afdrukken / PDF</button></div>
+    </div>
+   </div></div>`;
+  el.querySelectorAll('.imgs img').forEach(i=>i.onclick=()=>{const z=document.getElementById('zoom');z.querySelector('img').src=i.src;z.style.display='grid';});
+  el.querySelectorAll('.lv input').forEach(inp=>inp.onchange=()=>{const rub=Object.assign({},(getB()[d._id]||{}).rubric);rub[inp.name.slice(2)]=+inp.value;setB(d._id,{rubric:rub});upd();});
+  document.getElementById('fb').oninput=e=>setB(d._id,{feedback:e.target.value});
+  document.getElementById('cf').oninput=e=>{const v=e.target.value.trim().replace(',','.');setB(d._id,{cijfer:v===''?'':+v});renderListKeep();};
+  document.getElementById('kl').onchange=e=>{setB(d._id,{klaar:e.target.checked});renderListKeep();};
+  document.getElementById('b3d').onclick=()=>{const copy=Object.assign({},d);delete copy.afbeeldingen;
+    try{localStorage.setItem(PFX+'review',JSON.stringify(copy));}catch(e){alertBox('Kon de bouwplaats niet doorgeven aan de oefening.');return;}
+    window.open('index.html#review','_blank');};
+  document.getElementById('bCopy').onclick=()=>{const t=feedbackTekst(d);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>flash('bCopy','Gekopieerd ✓')).catch(()=>prompt('Kopieer de feedback:',t));};
+  document.getElementById('bPrint').onclick=()=>window.print();
+  function upd(){const bb=getB()[d._id]||{},v=voorstel(d,bb);document.getElementById('vs').textContent=v==null?'Vul de rubric in voor een cijfervoorstel.':'Voorstel: '+fmtC(v);document.getElementById('cf').placeholder=fmtC(v);renderListKeep();}
+}
+function renderListKeep(){const y=window.scrollY;renderList();window.scrollTo(0,y);}
+function flash(id,t){const e=document.getElementById(id),o=e.textContent;e.textContent=t;setTimeout(()=>e.textContent=o,1500);}
+function feedbackTekst(d){const b=getB()[d._id]||{},c=b.cijfer!=null&&b.cijfer!==''?b.cijfer:voorstel(d,b);
+  const open=(d.regels||[]).filter(r=>!r.pass);
+  return `${opdTitel(d.opdracht.id)} – ${d.student.naam}\n\nChecklist: ${d.score.behaald} van ${d.score.totaal} eisen gehaald.`+
+    (open.length?`\nNog niet gehaald:\n`+open.map(r=>`- ${r.tekst} (${r.info})`).join('\n'):'')+
+    `\n\nBeoordeling:\n`+RUB.map(r=>`- ${r.naam}: ${b.rubric&&b.rubric[r.id]?b.rubric[r.id]+'/4 – '+r.niveaus[b.rubric[r.id]-1]:'nog niet beoordeeld'}`).join('\n')+
+    (b.feedback?`\n\nFeedback:\n${b.feedback}`:'')+(c!=null&&c!==''?`\n\nCijfer: ${fmtC(c)}`:'');}
+document.getElementById('zoom').onclick=e=>e.currentTarget.style.display='none';
+
+// ---------- CSV ----------
+document.getElementById('bCsv').onclick=()=>{
+  if(!SUBS.length){alertBox('Laad eerst inleveringen.');return;}
+  const B=getB(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const head=['naam','klas','opdracht','ingeleverd','checklist_behaald','checklist_totaal'].concat(RUB.map(r=>r.naam),['rubric_totaal','cijfer','beoordeeld','feedback']);
+  const rows=zichtbaar().map(d=>{const b=B[d._id]||{},c=b.cijfer!=null&&b.cijfer!==''?b.cijfer:voorstel(d,b);
+    return [d.student.naam,d.student.klas,opdTitel(d.opdracht.id),datum(d.datum),d.score.behaald,d.score.totaal].concat(RUB.map(r=>b.rubric&&b.rubric[r.id]||''),[rubTotaal(b)==null?'':rubTotaal(b),fmtC(c),b.klaar?'ja':'nee',b.feedback||'']);});
+  const csv='﻿'+[head].concat(rows).map(r=>r.map(q).join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='bouwplaats_cijferlijst.csv';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);
+};
+
+// ---------- tabs + opdrachten-overzicht ----------
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.getElementById('tab-inl').style.display=b.dataset.tab==='inl'?'':'none';document.getElementById('tab-opd').style.display=b.dataset.tab==='opd'?'':'none';});
+document.getElementById('tab-opd').innerHTML=`<p class="muted">Deze opdrachten en eisen komen uit <b>opdrachten.js</b>. Pas dat bestand aan om eisen, afstanden of de rubric te veranderen.</p>`+
+  BP.opdrachten.map(o=>`<h2>${esc(o.titel)}</h2><p>${esc(o.opdracht)}</p><p><b>Eisen (automatisch gecontroleerd):</b></p><ol>${o.regels.map(r=>`<li>${esc(r.tekst)}</li>`).join('')}</ol>
+    <p><b>Toelichtingsvragen:</b></p><ol>${(o.vragen||[]).map(v=>`<li>${esc(v)}</li>`).join('')}</ol>
+    <p><a class="btn light" href="index.html#${o.id}" target="_blank">Open deze opdracht ↗</a></p>`).join('')+
+  `<h2>Rubric</h2><table><thead><tr><th>Criterium</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>${RUB.map(r=>`<tr><td><b>${esc(r.naam)}</b></td>${r.niveaus.map(t=>`<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+renderList();
+})();
+</script>
+</body>
+</html>
